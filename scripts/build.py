@@ -31,8 +31,8 @@ SITE_OG_ALT = "Sami Ali. " + P.HEADLINE
 
 # (url path, nav key, title, description, kind, argument)
 PAGES = [
-    ("/", "home", "Sami Ali | Security engineering student",
-     "Security engineering student at George Mason University (May 2028). Application-security and detection tools with measured results. Seeking a Summer 2027 internship.",
+    ("/", "home", "Sami Ali | Security engineering projects",
+     "Sami Ali studies information technology at George Mason and builds tools for detection and application security. Seeking a Summer 2027 security engineering internship.",
      "home", None),
     ("/projects/", "projects", "Project index | Sami Ali",
          "Eight security projects, with plain-language summaries, sources, results and limits.",
@@ -86,7 +86,7 @@ LAYOUT = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og}">
 <meta name="twitter:image:alt" content="{ogalt}">
 <link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=notebook-1">
+<link rel="stylesheet" href="/assets/css/site.css?v=evidence-1">
 {headextra}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -143,7 +143,7 @@ REDIRECTS = {
     "projects/kev.html": "/projects/kev-risk-prioritization/",
     "projects/power-bi.html": "/experience/",
     "projects/agent-lab.html": "/projects/",
-    "projects/call-kettle.html": "/projects/",
+    "projects/call-kettle.html": "/projects/call-kettle/",
     "projects/phishing-ioc.html": "/projects/",
     "projects/wireshark.html": "/projects/",
 }
@@ -163,10 +163,10 @@ def number_plates(body: str) -> str:
 
 
 def check_copy(ctx: dict) -> None:
-    """Length rules for the public copy: intro 30-60 words, About 100-150, blurbs 25-50, project overviews 150-300."""
+    """Length rules for the public copy: intro 15-35 words, About 100-150, blurbs 25-50, project overviews 150-300."""
     def n(s: str) -> int:
         return len(s.split())
-    assert 30 <= n(P.INTRO) <= 60, n(P.INTRO)
+    assert 15 <= n(P.INTRO) <= 35, n(P.INTRO)
     assert 100 <= n(" ".join(P.ABOUT)) <= 150, n(" ".join(P.ABOUT))
     assert 25 <= n(P.CALL_KETTLE["blurb"]) <= 50
     for slug, p in ctx["projects"]["projects"].items():

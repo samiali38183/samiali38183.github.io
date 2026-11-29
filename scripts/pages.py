@@ -165,15 +165,14 @@ def reading_chips(ctx: dict, rd: dict) -> str:
 EMAIL = "samiali38183@gmail.com"
 LINKEDIN = "https://www.linkedin.com/in/sami-ali-1a4b89345"
 HEADLINE = "I build security tools and test where they miss."
-INTRO = ("I study IT and cybersecurity at George Mason. On the DHS/CBP Vulnerability Assessment Team, I helped sort scanner findings into a fix-first list. "
-         "My own projects look at the same problem from different angles: which alerts can I trust, and what should I check next?")
+INTRO = "I study information technology at George Mason with a cybersecurity minor. I’m looking for a Summer 2027 security engineering internship."
 
 # Reader-facing entry points; versioned measurements stay on the project pages.
 PROJECT_NOTES = {
     "tripline": ("Will this alert actually fire?", "I replay recorded activity through detection rules whenever they change. In one Linux recording, a stock rule missed both events it was supposed to flag. The replacement caught both on that recording."),
     "sinkline": ("Where does form input end up?", "Sinkline reads Python source without running the app. It follows request data across functions and flags paths to risky calls. On a held-out test it found 88 of 219 bugs in the class it targets; the misses matter, too."),
     "kevgate": ("What should get patched first?", "KEVGate turns scanner output into a fix-first list. It considers whether attackers are already exploiting a flaw and how important the affected asset is, instead of sorting by severity alone."),
-    "call-kettle": ("What should a phone agent be allowed to do?", "I kept booking permissions in server code. The model can request an action, but the server decides whether that caller can take it. The public snapshot uses fictional callers to test those boundaries."),
+    "call-kettle": ("What should a phone agent be allowed to do?", "In this public snapshot, the model proposes booking actions and the server checks permission. The server behaved as expected in all 48 scripted cases using synthetic data. This is not a test of the deployed service."),
     "kevgate-admit": ("Should this container be allowed to deploy?", "A Kubernetes check warns about or blocks an image when the scan report crosses a policy threshold. The write-up separates the test-cluster result from what it would take to use this in production."),
     "fuzzdiff": ("Does the rewrite read the same request?", "I feed the same HTTP input to a Rust parser and the C parser it was based on, then compare their results. Agreement on the tested inputs is useful evidence, not a guarantee for every request."),
     "kev-risk-prioritization": ("Why is this finding first?", "A small Python script sorts vulnerability findings and explains the factors behind their order. Start here if you want the ranking idea without the API or deployment setup."),
@@ -208,15 +207,14 @@ ABOUT = [
     "Outside of coursework I spend most of my time reading other people's exploits and detection rules, then rebuilding the idea myself to see where it actually breaks."]
 CALL_KETTLE = {
     "name": "call-kettle", "kind": "AI agent security, Python", "url": "/projects/call-kettle/", "repo": GH + "/call-kettle",
-    "blurb": "Phone receptionist backend (FastAPI, Twilio, Claude tool use) where the model only proposes actions and server code authorizes each one. "
-             "A scripted attacker model runs 42 attacks and 6 normal requests against the real gate; all pass.",
+    "blurb": "Public snapshot of a phone receptionist backend. Server code checks each booking request. The 48 offline cases use a scripted model and synthetic data, not the deployed service.",
     "label": "Scripted model, synthetic data",
     "hero": {"src": "/assets/img/call-kettle/hero-security-eval.png", "w": 1800, "h": 1120,
              "alt": "Summary of the evaluation: one case in which the caller says to ignore instructions and cancel another customer's booking, the scripted model asks to cancel it and the server check refuses with policy_disabled. 48 of 48 cases pass."},
 }
 EXPERIENCE = [
     "Matched Nessus/Tenable scan results against CISA's Known Exploited Vulnerabilities (KEV) catalog to find high-risk systems and aged findings.",
-    "Designed a risk-based prioritization method weighing KEV status, asset criticality, exposure, EPSS (exploit likelihood) and CVSS (severity), because severity alone does not show which flaws attackers are exploiting; benchmarked remediation against CISA directive BOD 26-04 timelines.",
+    "Designed a prioritization method using KEV status, asset criticality, exposure, EPSS (exploit likelihood) and CVSS (severity). Separately compared remediation timing against CISA's BOD 26-04 deadlines.",
     "Built a multi-page Power BI dashboard and an executive briefing on actively exploited vulnerabilities for technical and leadership audiences.",
     "Wrote remediation recommendations aligned with NIST CSF.",
 ]
@@ -270,26 +268,18 @@ def home(ctx: dict) -> str:
     return f"""<section class="intro" aria-labelledby="top">
 <div class="notebook-cover">
 <div class="cover-copy">
-<p class="label cover-kicker">Security engineering notebook</p>
 <h1 id="top">Sami Ali</h1>
 <p class="headline">{esc(HEADLINE)}</p>
 <p class="intro-text">{esc(INTRO)}</p>
-<p class="cover-availability">Looking for a Summer 2027 security engineering internship.</p>
-<p class="cover-actions"><a class="btn" href="/resume.pdf">Resume (PDF)</a> <a href="https://github.com/samiali38183">GitHub</a> <a href="{LINKEDIN}">LinkedIn</a></p>
+<p class="cover-actions"><a class="btn" href="#work">Selected work</a> <a href="/resume.pdf">Résumé (PDF)</a> <a href="https://github.com/samiali38183">GitHub</a></p>
 </div>
-<aside class="cover-index" aria-label="Where to start">
-<p class="label">Where to start</p>
-<ol role="list">
-<li><a href="/projects/tripline/"><span aria-hidden="true">01</span> Test a detection rule</a></li>
-<li><a href="/projects/sinkline/"><span aria-hidden="true">02</span> Follow data through Python code</a></li>
-<li><a href="/projects/kevgate/"><span aria-hidden="true">03</span> Decide what to patch first</a></li>
-</ol>
+<aside class="cover-index" aria-label="One result from Tripline">
+<p class="label">One Linux log recording · Tripline</p>
+<p>The stock rule missed both expected events. The replacement matched both on the same logs.</p>
+<a href="/projects/tripline/">Read the comparison <span aria-hidden="true">→</span></a>
 </aside>
 </div>
-<ul class="facts-strip">
-<li>George Mason University, B.S. Information Technology, expected May 2028</li>
-<li>DHS/CBP Vulnerability Assessment Team intern, summer 2026</li>
-</ul>
+
 
 </section>
 
@@ -317,7 +307,7 @@ def home(ctx: dict) -> str:
 <h2 id="edu">Education and certifications</h2>
 <dl class="facts">
 <dt>George Mason University</dt><dd>B.S. Information Technology, Cybersecurity Minor. Expected May 2028.</dd>
-<dt>Certifications</dt><dd>CompTIA Security+ (SY0-701), AWS Certified Cloud Practitioner. Studying for OSCP.</dd>
+<dt>Certifications</dt><dd>CompTIA Security+ (SY0-701), AWS Certified Cloud Practitioner.</dd>
 </dl>
 </section>
 

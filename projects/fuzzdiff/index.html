@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://samiali38183.github.io/assets/og/fuzzdiff.png">
 <meta name="twitter:image:alt" content="fuzzdiff: 5 of 5 seeded bugs detected. 0 differences from the C original in 2,000,000 inputs. No vulnerability found.">
 <link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=notebook-1">
+<link rel="stylesheet" href="/assets/css/site.css?v=evidence-1">
 <link rel="stylesheet" href="/assets/css/bench-fuzzdiff.css">
 </head>
 <body>
@@ -99,7 +99,7 @@ cargo test --release -p fuzzdiff-harness --features mutants --test mutants -- --
 <thead><tr><th scope="col">Check</th><th scope="col">Expected</th><th scope="col">Observed</th><th scope="col">Verdict</th><th scope="col">Evidence</th></tr></thead>
 <tbody>
 <tr class="row-fail"><th scope="row">Harness exception for folded headers (D1)</th><td data-label="Expected">Applies only when the input has a line feed followed by a space or tab</td><td data-label="Observed">Applied to any ObsFold error in strict mode</td><td data-label="Verdict"><span class="stamp fail">Before: fail</span></td><td data-label="Evidence"><a href="https://github.com/samiali38183/fuzzdiff/pull/2">pull request #2</a></td></tr>
-<tr class="row-fail"><th scope="row">One-line parser changes (chunk overhead ratio, status-line guard)</th><td data-label="Expected">At least one test fails for each</td><td data-label="Observed">None of the tests noticed either</td><td data-label="Verdict"><span class="stamp fail">Before: fail</span></td><td data-label="Evidence"><a href="https://github.com/samiali38183/fuzzdiff#demo-the-harness-catching-seeded-bugs">README, seeded bugs</a></td></tr>
+<tr class="row-fail"><th scope="row">One-line parser changes (chunk overhead ratio, status-line guard)</th><td data-label="Expected">At least one test fails for each</td><td data-label="Observed">None of the tests noticed either</td><td data-label="Verdict"><span class="stamp fail">Before: fail</span></td><td data-label="Evidence"><a href="https://github.com/samiali38183/fuzzdiff/blob/v0.2.0/README.md#demo-the-harness-catching-seeded-bugs">README, seeded bugs</a></td></tr>
 <tr><th scope="row">Second parser to compare against</th><td data-label="Expected">One, to show where &ldquo;matches the C original&rdquo; stops meaning &ldquo;matches a production parser&rdquo;</td><td data-label="Observed">None</td><td data-label="Verdict"><span class="stamp limit">Before: gap</span></td><td data-label="Evidence"><a href="https://github.com/samiali38183/fuzzdiff/blob/main/CHANGELOG.md">CHANGELOG, 0.2.0</a></td></tr>
 <tr><th scope="row">Fuzzing</th><td data-label="Expected">The C SIMD path under the fuzzer</td><td data-label="Observed">Two-minute runs on the portable C path only</td><td data-label="Verdict"><span class="stamp limit">Before: gap</span></td><td data-label="Evidence"><a href="https://github.com/samiali38183/fuzzdiff/blob/main/CHANGELOG.md">CHANGELOG, 0.2.0</a></td></tr>
 </tbody>
@@ -168,7 +168,7 @@ mutants.rs     3 lines   0 missed           # 492 lines, 22 missed: 95.53%</code
 <caption>Results</caption>
 <thead><tr><th scope="col">Measure</th><th scope="col">Value</th><th scope="col">Source</th></tr></thead>
 <tbody>
-<tr><th scope="row">Tests</th><td data-label="Value">39 (10 known-answer, 1 random invariant, 1 harness unit, 12 corpus replay, 5 property, 5 httparse class, 3 targeted, 2 doc), plus 1 mutant test</td><td data-label="Source">re-run for this page; <a href="https://github.com/samiali38183/fuzzdiff#results">README</a></td></tr>
+<tr><th scope="row">Tests</th><td data-label="Value">39 (10 known-answer, 1 random invariant, 1 harness unit, 12 corpus replay, 5 property, 5 httparse class, 3 targeted, 2 doc), plus 1 mutant test</td><td data-label="Source">re-run for this page; <a href="https://github.com/samiali38183/fuzzdiff/blob/v0.2.0/README.md#results">README</a></td></tr>
 <tr><th scope="row">Line coverage of <code>src/</code></th><td data-label="Value">95.53%</td><td data-label="Source">re-run for this page (cargo-llvm-cov); same figure in the CI coverage job</td></tr>
 <tr><th scope="row">Seeded bugs</th><td data-label="Value">5 of 5 detected: generator after 3, 286, 8 and 10,085 inputs; one only by a targeted case; 500,000-input control clean</td><td data-label="Source">re-run for this page</td></tr>
 <tr><th scope="row">Three-way sweep</th><td data-label="Value">2,000,000 inputs: 0 differences between picohttpparser and fuzzdiff; 609,278 disagree with httparse, all explained by documented classes</td><td data-label="Source"><a href="https://github.com/samiali38183/fuzzdiff/blob/main/docs/DIFFERENTIAL_HTTPARSE.md">docs/DIFFERENTIAL_HTTPARSE.md</a></td></tr>
