@@ -218,8 +218,11 @@ def project_brief(slug: str) -> str:
     if slug == "sinkline":
         return (f'<section class="project-brief" id="held-out-result" aria-label="Held-out scanner result">'
                 f'<h2 class="brief-question">{esc(question)}</h2><p>Sinkline follows request data through Python source to see whether it reaches a call that needs validation.</p>'
-                '<p>On a frozen set of Python cases from CodeQL’s query tests it found <strong>88 of 219</strong> bugs in the taint categories at 77% precision. It found none of the 127 bugs in other categories. This test did not exercise cross-function analysis. The OWASP benchmark below is a separate experiment.</p>'
-                f'<p class="brief-jump"><a href="{GH}/sinkline/blob/5877386f0f4a981434cd4678648646b69e1e735a/docs/EVALUATION.md">Read the held-out method</a> <a href="https://samiali38183.github.io/sinkline/">Open a sample trace report</a> <a href="#limits">Where the scanner misses</a></p></section>')
+                '<p>On a frozen set of Python cases from CodeQL’s query tests it found <strong>88 of 219</strong> bugs in the taint categories at 77% precision. It missed all 23 labeled NoSQL injection cases despite having a rule for that class; the cause was not confirmed. It found none of the 127 bugs in the separate property-check categories.</p>'
+                '<details><summary>How the held-out test was scored</summary>'
+                '<p>The labels, scoring rules, and protocol were frozen before the run. Each scanner used the same 80 files. A finding counted only once, if its weakness category matched the test’s accepted categories and it was within three lines of an unmatched labeled bug. Turning cross-function analysis off did not change the result on this set. The OWASP benchmark below is a separate experiment.</p>'
+                '<p><a href="https://raw.githubusercontent.com/samiali38183/sinkline/5877386f0f4a981434cd4678648646b69e1e735a/docs/EVALUATION.md">Full evaluation notes (pinned Markdown source)</a></p></details>'
+                '<p class="brief-jump"><a href="https://samiali38183.github.io/sinkline/">Open a sample trace report</a> <a href="#limits">Where the scanner misses</a></p></section>')
     if slug == "kevgate":
         return (f'<section class="project-brief" id="patch-decision" aria-labelledby="patch-question">'
                 f'<h2 class="brief-question" id="patch-question">{esc(question)}</h2>'
@@ -230,7 +233,8 @@ def project_brief(slug: str) -> str:
                 '<p><strong>B ranks first</strong> (65.8 vs. 49.0). Known exploitation outweighs the gap in severity and predicted exploitation likelihood at equal asset criticality.</p>'
                 '<p>Change only asset criticality: put A on an 8/8 asset and B on a 1/8 asset. Now <strong>A ranks first</strong> (61.0 vs. 56.9).</p>'
                 '<p>This is a score, not a patch deadline. Check applicable deadlines and local context before acting.</p>'
-                f'<p><a href="{GH}/kevgate/blob/83bb29a6c8e955a95fe441c45abe8d71da16d6a5/src/kevgate/scoring.py#L20-L36">Read the scoring function used for these examples</a></p></details>'
+                '<p><strong>How to check the scores:</strong> add 0.40 for a KEV listing, 0.25 times asset criticality divided by 8, 0.20 times EPSS as a fraction, and 0.20 times CVSS divided by 10. Divide by 1.05, multiply by 100, and round to one decimal.</p>'
+                '<p><a href="https://raw.githubusercontent.com/samiali38183/kevgate/83bb29a6c8e955a95fe441c45abe8d71da16d6a5/src/kevgate/scoring.py">Scoring function (pinned Python source)</a></p></details>'
                 '<p class="brief-jump"><a href="#saved-ranking">See the saved scan</a></p></section>'
                 '<section class="project-brief" id="saved-ranking" aria-labelledby="saved-heading">'
                 '<h2 class="brief-question" id="saved-heading">How the policy ordered one saved scan</h2>'
