@@ -9,8 +9,8 @@ Direction: minimalist technical editorial. One column, a large serif name and on
 
 ## Pages
 - Home: name, headline, school and internship, resume and GitHub links, intro (30 to 60 words), four featured projects (25 to 50 word blurb and one real figure each), experience, additional research, education and certifications, contact.
-- Work archive (`/projects/`): the remaining projects.
-- Project pages: a 150 to 300 word overview and figure first. The recorded-data bench, the before and after record, how it works, limits and CI links follow, with long tables and code folded.
+- Project index (`/projects/`): all eight projects, organized by what each one answers.
+- Project pages: a plain-language problem and short walkthrough alongside a real result figure. The full technical overview, evidence, and limits remain available below.
 - About (100 to 150 words), Experience and education, Resume.
 
 `scripts/build.py` asserts the word counts above. Copy lives in `scripts/pages.py` (home, about text) and `content/data/projects.json` (blurbs, overviews, Open Graph text).

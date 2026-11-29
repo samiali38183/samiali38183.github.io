@@ -164,10 +164,42 @@ def reading_chips(ctx: dict, rd: dict) -> str:
 # ---------------------------------------------------------------------------------------------
 EMAIL = "samiali38183@gmail.com"
 LINKEDIN = "https://www.linkedin.com/in/sami-ali-1a4b89345"
-HEADLINE = "Security engineering student building application-security and detection tools, with measured results."
-INTRO = ("I'm a cybersecurity student at George Mason University (B.S. IT, May 2028) who builds application-security and detection tools, "
-         "and tests where they fail. In summer 2026 I worked on the DHS/CBP Vulnerability Assessment Team. "
-         "I'm looking for a Summer 2027 security engineering internship.")
+HEADLINE = "I build security tools and test where they miss."
+INTRO = ("I study IT and cybersecurity at George Mason. On the DHS/CBP Vulnerability Assessment Team, I helped sort scanner findings into a fix-first list. "
+         "My own projects look at the same problem from different angles: which alerts can I trust, and what should I check next?")
+
+# Reader-facing entry points; versioned measurements stay on the project pages.
+PROJECT_NOTES = {
+    "tripline": ("Will this alert actually fire?", "I replay recorded activity through detection rules whenever they change. In one Linux recording, a stock rule missed both events it was supposed to flag. The replacement caught both on that recording."),
+    "sinkline": ("Where does form input end up?", "Sinkline reads Python source without running the app. It follows request data across functions and flags paths to risky calls. On a held-out test it found 88 of 219 bugs in the class it targets; the misses matter, too."),
+    "kevgate": ("What should get patched first?", "KEVGate turns scanner output into a fix-first list. It considers whether attackers are already exploiting a flaw and how important the affected asset is, instead of sorting by severity alone."),
+    "call-kettle": ("What should a phone agent be allowed to do?", "I kept booking permissions in server code. The model can request an action, but the server decides whether that caller can take it. The public snapshot uses fictional callers to test those boundaries."),
+    "kevgate-admit": ("Should this container be allowed to deploy?", "A Kubernetes check warns about or blocks an image when the scan report crosses a policy threshold. The write-up separates the test-cluster result from what it would take to use this in production."),
+    "fuzzdiff": ("Does the rewrite read the same request?", "I feed the same HTTP input to a Rust parser and the C parser it was based on, then compare their results. Agreement on the tested inputs is useful evidence, not a guarantee for every request."),
+    "kev-risk-prioritization": ("Why is this finding first?", "A small Python script sorts vulnerability findings and explains the factors behind their order. Start here if you want the ranking idea without the API or deployment setup."),
+    "vulnlab": ("How do I know a fix worked?", "Three small local web apps let me compare a vulnerable version with a fixed one. The write-up separates what the regression tests prove from what the scanner can infer by reading code."),
+}
+# A concrete example before the technical report, adapted to each project's own evidence.
+WALKTHROUGH = {
+    "tripline": ("Replay a recording", "Check the expected alert", "Fail the build if it goes quiet"),
+    "sinkline": ("Start with request data", "Follow it across functions", "Report where it reaches a risky call"),
+    "kevgate": ("Read the scan", "Add exploitation and asset context", "Return a ranked fix list"),
+    "kevgate-admit": ("Look up the image by digest", "Read the available scan evidence", "Apply the configured policy"),
+    "fuzzdiff": ("Give both parsers the same input", "Compare what they return", "Review disagreements"),
+    "kev-risk-prioritization": ("Load a list of findings", "Match known exploitation data", "Explain the order"),
+    "vulnlab": ("Record the buggy behavior locally", "Apply the fix", "Check the regression test"),
+}
+
+
+def project_brief(slug: str) -> str:
+    question, answer = PROJECT_NOTES[slug]
+    steps = "".join(f"<li>{esc(step)}</li>" for step in WALKTHROUGH[slug])
+    return (f'<section class="project-brief" aria-label="Project summary">'
+            f'<p class="label">The problem</p><h2 class="brief-question">{esc(question)}</h2><p>{esc(answer)}</p>'
+            f'<p class="label walkthrough-label">How it works</p><ol class="walkthrough">{steps}</ol>'
+            '<p class="brief-jump"><a href="#as-found">What I found</a> <a href="#limits">What the test leaves out</a></p></section>')
+
+
 ABOUT = [
     "I build detection and application-security tooling because a rule or a scanner that has never been run against real input only looks like coverage. "
     "I would rather find the miss myself, write it down and fix it than learn about it during an incident, so each project here carries a record of what it got wrong.",
@@ -221,32 +253,44 @@ def home(ctx: dict) -> str:
     items.append(("call-kettle", {**ck, "version": ""}))
     for i, (slug, p) in enumerate(items, 1):
         ver = f' <span class="ver">{esc(ver_of(p))}</span>' if p["version"] else ""
-        links = proj_links(p) if slug != "call-kettle" else f'<a href="{ck["url"]}">Write-up</a> <a href="{ck["repo"]}">Source</a>'
+
         feats.append(
             f'<li class="feat"><div class="feat-text">'
             f'<p class="meta"><span class="no">{i:02d}</span> {esc(p["kind"])}{ver}</p>'
-            f'<h3><a href="/projects/{slug}/">{esc(p["name"])}</a></h3>'
-            f'<p class="blurb">{esc(p["blurb"])}</p>'
-            f'<p class="links">{links}</p></div>{figure(p)}</li>')
+            f'<h3><a href="/projects/{slug}/">{esc(PROJECT_NOTES[slug][0])}</a></h3>'
+            f'<p class="project-name">{esc(p["name"])}</p>'
+            f'<p class="blurb">{esc(PROJECT_NOTES[slug][1])}</p>'
+            f'<p class="links"><a class="work-cta" href="/projects/{slug}/">See how it works <span aria-hidden="true">→</span><span class="vh">: {esc(p["name"])}</span></a> '
+            f'<a href="{GH}/{slug}">GitHub<span class="vh">: {esc(p["name"])}</span></a></p></div>{figure(p)}</li>')
     research = []
     for slug in ("fuzzdiff", "kev-risk-prioritization"):
         p = d["projects"][slug]
         research.append(f'<li><a href="/projects/{slug}/">{esc(p["name"])}</a> <span class="ver">{esc(ver_of(p))}</span><br>{esc(p["lede"])}</li>')
     bullets = "".join(f"<li>{esc(b)}</li>" for b in EXPERIENCE)
     return f"""<section class="intro" aria-labelledby="top">
+<div class="notebook-cover">
+<div class="cover-copy">
+<p class="label cover-kicker">Security engineering notebook</p>
 <h1 id="top">Sami Ali</h1>
 <p class="headline">{esc(HEADLINE)}</p>
+<p class="intro-text">{esc(INTRO)}</p>
+<p class="cover-availability">Looking for a Summer 2027 security engineering internship.</p>
+<p class="cover-actions"><a class="btn" href="/resume.pdf">Resume (PDF)</a> <a href="https://github.com/samiali38183">GitHub</a> <a href="{LINKEDIN}">LinkedIn</a></p>
+</div>
+<aside class="cover-index" aria-label="Where to start">
+<p class="label">Where to start</p>
+<ol role="list">
+<li><a href="/projects/tripline/"><span aria-hidden="true">01</span> Test a detection rule</a></li>
+<li><a href="/projects/sinkline/"><span aria-hidden="true">02</span> Follow data through Python code</a></li>
+<li><a href="/projects/kevgate/"><span aria-hidden="true">03</span> Decide what to patch first</a></li>
+</ol>
+</aside>
+</div>
 <ul class="facts-strip">
 <li>George Mason University, B.S. Information Technology, expected May 2028</li>
 <li>DHS/CBP Vulnerability Assessment Team intern, summer 2026</li>
 </ul>
-<ul class="actions" aria-label="Resume and links">
-<li><a class="btn" href="/resume.pdf">Resume (PDF)</a></li>
-<li><a class="btn alt" href="https://github.com/samiali38183">GitHub</a></li>
-<li><a class="btn alt" href="{LINKEDIN}">LinkedIn</a></li>
-</ul>
-<p class="email-line">{copy_email()}</p>
-<p class="intro-text">{esc(INTRO)}</p>
+
 </section>
 
 <section class="section" aria-labelledby="work">
@@ -297,13 +341,14 @@ def projects_index(ctx: dict) -> str:
     rows = []
     for slug in d["order"]:
         p = d["projects"][slug]
-        if slug in d["home_order"]:
-            continue
-        rows.append(archive_row(p["name"], f"/projects/{slug}/", p["kind"], ver_of(p), p["blurb"], p["label"], proj_links(p)))
-    feat = ", ".join([f'<a href="/projects/{s}/">{esc(d["projects"][s]["name"])}</a>' for s in d["home_order"]]
-                     + [f'<a href="{CALL_KETTLE["url"]}">call-kettle</a>'])
-    return f"""<h1>Work archive</h1>
-<p class="dek">Projects that are not featured on the <a href="/">home page</a>. Featured: {feat}.</p>
+        question, answer = PROJECT_NOTES[slug]
+        rows.append(archive_row(p["name"], f"/projects/{slug}/", question, ver_of(p), answer, p["label"], proj_links(p)))
+    ck = CALL_KETTLE
+    question, answer = PROJECT_NOTES["call-kettle"]
+    rows.append(archive_row(ck["name"], ck["url"], question, "", answer, ck["label"],
+                            f'<a href="{ck["url"]}">Write-up</a> <a href="{ck["repo"]}">Source</a>'))
+    return f"""<h1>Project index</h1>
+<p class="dek">Eight projects, from testing detection rules to deciding which vulnerabilities to fix first. Each write-up explains the result and what the test cannot tell me.</p>
 <ol class="archive">{"".join(rows)}</ol>"""
 
 
@@ -450,7 +495,8 @@ def project_page(ctx: dict, slug: str) -> str:
 <header class="title has-hero">
 <p class="crumb"><a href="/projects/">Work</a> <span aria-hidden="true">/</span> {esc(p["kind"])} <span class="ver">{esc(ver_of(p))}</span></p>
 <h1>{esc(p["name"])}</h1>
-<div class="overview prose">{overview}</div>
+{project_brief(slug)}
+{fold("Read the full overview", f'<div class="overview prose">{overview}</div>', "overview-fold")}
 <ul class="linkrow">{"".join(jump)}{links}</ul>
 {note}
 {hero_fig(p, "page-hero", eager=True)}

@@ -520,6 +520,38 @@ main>.section{padding-top:var(--s-8)}
 .actions{align-items:center}
 .actions .btn{display:inline-flex;align-items:center;min-height:3rem;padding-block:0}
 .intro-text{max-width:44rem}
+
+/* The notebook cover is an introduction on the left and a real index on the right. */
+.intro:has(.notebook-cover){max-width:none}
+.notebook-cover{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(16rem,1fr);gap:clamp(1.5rem,5vw,5rem);align-items:end;padding-block:1.15rem 1.75rem;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin-bottom:1.2rem}
+.cover-kicker{color:var(--stamp);margin-bottom:1.35rem}
+.cover-copy .headline{margin-bottom:.75rem}
+.cover-copy .intro-text{font-size:var(--step-0);max-width:36rem}
+.cover-availability{color:var(--ink-2);font-size:1rem;margin:1rem 0 0}
+.cover-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;margin:1rem 0 0}
+.cover-index{min-width:0;background:var(--sheet);border:1px solid var(--rule);padding:1.1rem 1.25rem}
+.cover-index .label{margin:0 0 .4rem}
+.cover-index ol{list-style:none;margin:0;padding:0}
+.cover-index li{margin:0;border-top:1px solid var(--rule)}
+.cover-index a{display:grid;grid-template-columns:1.7rem minmax(0,1fr);gap:.5rem;align-items:center;min-height:44px;padding:.5rem 0;line-height:1.3}
+.cover-index a span,.project-name{font:600 .875rem/1.4 var(--mono);color:var(--ink-2)}
+.feat h3{margin-bottom:.5rem}
+.links .work-cta{display:inline-flex;gap:.45rem;align-items:center;min-height:44px;padding:.2rem .7rem;border:1px solid var(--edge);color:var(--ink);text-decoration:none}
+.links .work-cta:hover,.links .work-cta:focus-visible{background:var(--sheet);text-decoration:underline}
+.project-name{margin-bottom:.75rem}
+.project-brief{max-width:42rem;margin:1rem 0;padding:1rem 1.25rem;background:var(--sheet);border:1px solid var(--rule)}
+.project-brief p{margin:0 0 .45rem}
+.project-brief p:last-child{margin-bottom:0}
+.brief-question{font-size:var(--step-1);font-weight:600}
+.project-brief .walkthrough-label{margin-top:1.1rem;color:var(--ink-2)}
+.walkthrough{margin:0;padding-left:1.4rem;font-size:1rem}
+.walkthrough li{margin-bottom:.15rem;padding-left:.15rem}
+.walkthrough li::marker{font-family:var(--mono);color:var(--stamp)}
+.project-brief .brief-jump{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin-top:.85rem;font:400 var(--step--1)/1.5 var(--mono)}
+.overview-fold{max-width:42rem;margin-bottom:1.25rem}
+.overview-fold .overview{padding:0 1rem 1rem}
+@media(max-width:47rem){.notebook-cover{grid-template-columns:minmax(0,1fr);gap:1.25rem}.cover-index{padding:.8rem 1rem}}
+@media print{.cover-index{background:none}.notebook-cover{display:block}.cover-index{margin-top:1rem}}
 .overview p:first-child{font-size:var(--step-0);line-height:1.6}
 .overview{margin-bottom:var(--s-5)}
 @media (min-width:70rem){.title.has-hero{grid-template-columns:minmax(0,11fr) minmax(0,12fr)}.title.has-hero .page-hero{position:sticky;top:var(--s-4);align-self:start}.overview p{font-size:1.0625rem}}

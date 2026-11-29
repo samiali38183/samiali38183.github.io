@@ -34,8 +34,8 @@ PAGES = [
     ("/", "home", "Sami Ali | Security engineering student",
      "Security engineering student at George Mason University (May 2028). Application-security and detection tools with measured results. Seeking a Summer 2027 internship.",
      "home", None),
-    ("/projects/", "projects", "Work archive | Sami Ali",
-     "Projects beyond the featured four: vulnlab, kevgate-admit, fuzzdiff and kev-risk-prioritization, each labelled with its data type and limits.",
+    ("/projects/", "projects", "Project index | Sami Ali",
+         "Eight security projects, with plain-language summaries, sources, results and limits.",
      "projects", None),
 ] + [
     (f"/projects/{slug}/", "projects", None, None, "project", slug)
@@ -86,7 +86,7 @@ LAYOUT = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og}">
 <meta name="twitter:image:alt" content="{ogalt}">
 <link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v=notebook-1">
 {headextra}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

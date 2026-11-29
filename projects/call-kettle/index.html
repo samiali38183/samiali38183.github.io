@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://samiali38183.github.io/assets/og/call-kettle.png">
 <meta name="twitter:image:alt" content="call-kettle: 48 of 48 evaluation cases pass. Scripted model, synthetic data.">
 <link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v=notebook-1">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -46,6 +46,7 @@
 <header class="title has-hero">
 <p class="crumb"><a href="/projects/">Work</a> <span aria-hidden="true">/</span> AI agent security, Python</p>
 <h1>Call Kettle</h1>
+<div class="project-brief"><p class="label">In plain English</p><p class="brief-question">What should a phone agent be allowed to do?</p><p>The model can ask to change a booking. It cannot approve the change itself. Server code checks whether the caller is allowed to do it, and the public project tests that boundary with fictional callers.</p><p class="label walkthrough-label">How it works</p><ol class="walkthrough"><li>The model requests an action</li><li>The server checks caller and booking permissions</li><li>The backend applies the change only if it is allowed</li></ol></div>
 <div class="overview prose">
 <p>Call Kettle answers inbound calls for small home-service businesses. Twilio delivers the call, a Claude model holds the conversation, and a FastAPI backend books, moves and cancels appointments in SQLite. Because anyone can phone it, the model's output is treated as untrusted input.</p>
 <p>The design splits the system into a model that proposes tool calls and server code that authorizes them. Every call passes <code>authorize_tool_call</code>: tenant binding, known tool, tenant policy, after-hours rule, argument schema and per-call budgets, with default deny. Behind it, the tools enforce ownership, a service allow-list, the slot grid and a SQLite overlap check. Identity comes from the call rather than the model's arguments, so a transfer goes to the tenant's configured number and a confirmation text goes only to the caller ID.</p>
