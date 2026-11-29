@@ -192,6 +192,14 @@ WALKTHROUGH = {
 
 def project_brief(slug: str) -> str:
     question, answer = PROJECT_NOTES[slug]
+    if slug == "tripline":
+        return (f'<section class="project-brief" aria-label="Recorded rule comparison">'
+                f'<h2 class="brief-question">{esc(question)}</h2>'
+                '<p>Both rules saw the same saved Linux logs. Here’s how many of the two expected events each rule matched.</p>'
+                '<dl class="rule-comparison"><div><dt>Stock Sigma rule</dt><dd>0 of 2</dd></div>'
+                '<div><dt>Replacement rule</dt><dd>2 of 2</dd></div></dl>'
+                '<p>This is one recording. It doesn’t measure coverage or false alarms on a production network.</p>'
+                '<p class="brief-jump"><a href="/tripline/">Open the saved replay report</a> <a href="#limits">Limits of the test</a></p></section>')
     steps = "".join(f"<li>{esc(step)}</li>" for step in WALKTHROUGH[slug])
     return (f'<section class="project-brief" aria-label="Project summary">'
             f'<p class="label">The problem</p><h2 class="brief-question">{esc(question)}</h2><p>{esc(answer)}</p>'
@@ -275,7 +283,7 @@ def home(ctx: dict) -> str:
 </div>
 <aside class="cover-index" aria-label="One result from Tripline">
 <p class="label">One Linux log recording · Tripline</p>
-<p>The stock rule missed both expected events. The replacement matched both on the same logs.</p>
+<p>Expected events matched: <strong>0 of 2</strong> with the stock rule, <strong>2 of 2</strong> with the replacement.</p>
 <a href="/projects/tripline/">Read the comparison <span aria-hidden="true">→</span></a>
 </aside>
 </div>

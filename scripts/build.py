@@ -86,7 +86,7 @@ LAYOUT = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og}">
 <meta name="twitter:image:alt" content="{ogalt}">
 <link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=evidence-1">
+<link rel="stylesheet" href="/assets/css/site.css?v=evidence-2">
 {headextra}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
