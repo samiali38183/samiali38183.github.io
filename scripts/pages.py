@@ -193,7 +193,7 @@ WALKTHROUGH = {
 PROOF_PATHS = {
     "tripline": ("#recorded-comparison", "Compare the two rules"),
     "sinkline": ("#held-out-result", "See what the scanner found and missed"),
-    "kevgate": ("#saved-ranking", "See the saved patch order"),
+    "kevgate": ("#patch-decision", "Try a patch-priority decision"),
     "call-kettle": ("#flow-h", "See two booking decisions"),
 }
 
@@ -214,8 +214,20 @@ def project_brief(slug: str) -> str:
                 '<p>On a frozen set of labeled Python cases it found <strong>88 of 219</strong> bugs in the taint categories at 77% precision. It found none of the 127 bugs in the other categories. This benchmark did not exercise cross-function analysis.</p>'
                 '<p class="brief-jump"><a href="https://samiali38183.github.io/sinkline/">Open a sample trace report</a> <a href="#limits">Where the scanner misses</a></p></section>')
     if slug == "kevgate":
-        return (f'<section class="project-brief" id="saved-ranking" aria-label="Saved ranking result">'
-                f'<h2 class="brief-question">{esc(question)}</h2><p>In a saved Trivy scan of four public container images, KEVGate put all 10 known-exploited findings in the top 10 of 1,112 findings.</p>'
+        return (f'<section class="project-brief" id="patch-decision" aria-labelledby="patch-question">'
+                f'<h2 class="brief-question" id="patch-question">{esc(question)}</h2>'
+                '<p>You have one patch window and two fictional findings. Both assets have the same criticality (4 out of 8). Which would you put first?</p>'
+                '<ul><li><strong>A:</strong> CVSS 10.0, EPSS 95%, not in CISA’s Known Exploited Vulnerabilities catalog.</li>'
+                '<li><strong>B:</strong> CVSS 7.5, EPSS 8%, in the catalog.</li></ul>'
+                '<details><summary>Reveal KEVGate’s order</summary>'
+                '<p><strong>B ranks first</strong> (65.8 vs. 49.0). Known exploitation outweighs the gap in severity and predicted exploitation likelihood at equal asset criticality.</p>'
+                '<p>Change only asset criticality: put A on an 8/8 asset and B on a 1/8 asset. Now <strong>A ranks first</strong> (61.0 vs. 56.9).</p>'
+                '<p>This is a score, not a patch deadline. Check applicable deadlines and local context before acting.</p>'
+                f'<p><a href="{GH}/kevgate/blob/83bb29a6c8e955a95fe441c45abe8d71da16d6a5/src/kevgate/scoring.py#L20-L36">Read the scoring function used for these examples</a></p></details>'
+                '<p class="brief-jump"><a href="#saved-ranking">See the saved scan</a></p></section>'
+                '<section class="project-brief" id="saved-ranking" aria-labelledby="saved-heading">'
+                '<h2 class="brief-question" id="saved-heading">How the policy ordered one saved scan</h2>'
+                '<p>In a saved Trivy scan of four public container images, KEVGate put all 10 known-exploited findings in the top 10 of 1,112 findings.</p>'
                 '<p>Known exploitation is an input to the score. The result shows how the policy orders this scan, not how well it predicts the next exploit.</p>'
                 '<p class="brief-jump"><a href="https://github.com/samiali38183/kevgate/tree/main/docs/real-run">See the scan data and ranking</a> <a href="#limits">Limits of the comparison</a></p></section>')
     steps = "".join(f"<li>{esc(step)}</li>" for step in WALKTHROUGH[slug])
