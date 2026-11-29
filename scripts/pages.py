@@ -197,6 +197,13 @@ PROOF_PATHS = {
     "call-kettle": ("#flow-h", "See two booking decisions"),
 }
 
+ARCHIVE_PROOFS = {
+    "sinkline": ("#held-out-result", "Read the held-out results"),
+    "fuzzdiff": ("#what-agreement-means", "Compare three parser results"),
+    "vulnlab": ("#fix-acceptance", "Read the fix acceptance checks"),
+    "kevgate": PROOF_PATHS["kevgate"],
+}
+
 
 def project_brief(slug: str) -> str:
     question, answer = PROJECT_NOTES[slug]
@@ -211,8 +218,8 @@ def project_brief(slug: str) -> str:
     if slug == "sinkline":
         return (f'<section class="project-brief" id="held-out-result" aria-label="Held-out scanner result">'
                 f'<h2 class="brief-question">{esc(question)}</h2><p>Sinkline follows request data through Python source to see whether it reaches a call that needs validation.</p>'
-                '<p>On a frozen set of labeled Python cases it found <strong>88 of 219</strong> bugs in the taint categories at 77% precision. It found none of the 127 bugs in the other categories. This benchmark did not exercise cross-function analysis.</p>'
-                '<p class="brief-jump"><a href="https://samiali38183.github.io/sinkline/">Open a sample trace report</a> <a href="#limits">Where the scanner misses</a></p></section>')
+                '<p>On a frozen set of Python cases from CodeQL’s query tests it found <strong>88 of 219</strong> bugs in the taint categories at 77% precision. It found none of the 127 bugs in other categories. This test did not exercise cross-function analysis. The OWASP benchmark below is a separate experiment.</p>'
+                f'<p class="brief-jump"><a href="{GH}/sinkline/blob/5877386f0f4a981434cd4678648646b69e1e735a/docs/EVALUATION.md">Read the held-out method</a> <a href="https://samiali38183.github.io/sinkline/">Open a sample trace report</a> <a href="#limits">Where the scanner misses</a></p></section>')
     if slug == "kevgate":
         return (f'<section class="project-brief" id="patch-decision" aria-labelledby="patch-question">'
                 f'<h2 class="brief-question" id="patch-question">{esc(question)}</h2>'
@@ -230,6 +237,18 @@ def project_brief(slug: str) -> str:
                 '<p>In a saved Trivy scan of four public container images, KEVGate put all 10 known-exploited findings in the top 10 of 1,112 findings.</p>'
                 '<p>Known exploitation is an input to the score. The result shows how the policy orders this scan, not how well it predicts the next exploit.</p>'
                 '<p class="brief-jump"><a href="https://github.com/samiali38183/kevgate/tree/main/docs/real-run">See the scan data and ranking</a> <a href="#limits">Limits of the comparison</a></p></section>')
+    if slug == "fuzzdiff":
+        return ('<section class="project-brief" id="what-agreement-means" aria-labelledby="parser-agreement">'
+                '<h2 class="brief-question" id="parser-agreement">Agreeing with the original is only one check</h2>'
+                '<p>In one recorded sweep of two million inputs, the Rust port and its C original agreed throughout. The independent parser, httparse, differed on <strong>609,278</strong> of the same inputs. The report classifies those differences as parser policy choices, not discovered vulnerabilities.</p>'
+                '<p>The sweep compared message heads and the first chunk-size line, not a running proxy and server. No agreement score proves equivalence on inputs the sweep did not cover.</p>'
+                '<p class="brief-jump"><a href="#as-left">See the recorded comparison</a> <a href="#limits">Limits of the sweep</a></p></section>')
+    if slug == "vulnlab":
+        return ('<section class="project-brief" id="fix-acceptance" aria-labelledby="fix-checks">'
+                '<h2 class="brief-question" id="fix-checks">A fix must preserve the feature</h2>'
+                '<p>For the fictional invoice app, the corrected service refuses an invoice read by a non-owner. The owner can still read and update their own invoice. Both checks matter: a service that refuses every read would pass the first and fail the second.</p>'
+                '<p>These are checks on local fixtures. A log alert can still fire after the fix; it records an attempt, not whether the request succeeded.</p>'
+                '<p class="brief-jump"><a href="#as-left">See all three fix results</a> <a href="#limits">Limits of the checks</a></p></section>')
     steps = "".join(f"<li>{esc(step)}</li>" for step in WALKTHROUGH[slug])
     return (f'<section class="project-brief" aria-label="Project summary">'
             f'<p class="label">The problem</p><h2 class="brief-question">{esc(question)}</h2><p>{esc(answer)}</p>'
@@ -372,7 +391,12 @@ def projects_index(ctx: dict) -> str:
     for slug in d["order"]:
         p = d["projects"][slug]
         question, answer = PROJECT_NOTES[slug]
-        rows.append(archive_row(p["name"], f"/projects/{slug}/", question, ver_of(p), answer, p["label"], proj_links(p)))
+        url = f"/projects/{slug}/"
+        links = proj_links(p)
+        if slug in ARCHIVE_PROOFS:
+            anchor, label = ARCHIVE_PROOFS[slug]
+            links = f'<a href="{url}{anchor}">{esc(label)}</a> ' + links
+        rows.append(archive_row(p["name"], url, question, ver_of(p), answer, p["label"], links))
     ck = CALL_KETTLE
     question, answer = PROJECT_NOTES["call-kettle"]
     rows.append(archive_row(ck["name"], ck["url"], question, "", answer, ck["label"],
