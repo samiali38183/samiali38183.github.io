@@ -190,16 +190,34 @@ WALKTHROUGH = {
 }
 
 
+PROOF_PATHS = {
+    "tripline": ("#recorded-comparison", "Compare the two rules"),
+    "sinkline": ("#held-out-result", "See what the scanner found and missed"),
+    "kevgate": ("#saved-ranking", "See the saved patch order"),
+    "call-kettle": ("#flow-h", "See two booking decisions"),
+}
+
+
 def project_brief(slug: str) -> str:
     question, answer = PROJECT_NOTES[slug]
     if slug == "tripline":
-        return (f'<section class="project-brief" aria-label="Recorded rule comparison">'
+        return (f'<section class="project-brief" id="recorded-comparison" aria-label="Recorded rule comparison">'
                 f'<h2 class="brief-question">{esc(question)}</h2>'
                 '<p>Both rules saw the same saved Linux logs. Here’s how many of the two expected events each rule matched.</p>'
                 '<dl class="rule-comparison"><div><dt>Stock Sigma rule</dt><dd>0 of 2</dd></div>'
                 '<div><dt>Replacement rule</dt><dd>2 of 2</dd></div></dl>'
-                '<p>This is one recording. It doesn’t measure coverage or false alarms on a production network.</p>'
-                '<p class="brief-jump"><a href="/tripline/">Open the saved replay report</a> <a href="#limits">Limits of the test</a></p></section>')
+                '<p>The rules look for changes to Unix file permissions. Only two of the 36 applicable log events were expected to match. This is one recording, not a production coverage estimate.</p>'
+                '<p class="brief-jump"><a href="#as-found">Evidence from this recording</a> <a href="#limits">Limits of the test</a></p></section>')
+    if slug == "sinkline":
+        return (f'<section class="project-brief" id="held-out-result" aria-label="Held-out scanner result">'
+                f'<h2 class="brief-question">{esc(question)}</h2><p>Sinkline follows request data through Python source to see whether it reaches a call that needs validation.</p>'
+                '<p>On a frozen set of labeled Python cases it found <strong>88 of 219</strong> bugs in the taint categories at 77% precision. It found none of the 127 bugs in the other categories. This benchmark did not exercise cross-function analysis.</p>'
+                '<p class="brief-jump"><a href="https://samiali38183.github.io/sinkline/">Open a sample trace report</a> <a href="#limits">Where the scanner misses</a></p></section>')
+    if slug == "kevgate":
+        return (f'<section class="project-brief" id="saved-ranking" aria-label="Saved ranking result">'
+                f'<h2 class="brief-question">{esc(question)}</h2><p>In a saved Trivy scan of four public container images, KEVGate put all 10 known-exploited findings in the top 10 of 1,112 findings.</p>'
+                '<p>Known exploitation is an input to the score. The result shows how the policy orders this scan, not how well it predicts the next exploit.</p>'
+                '<p class="brief-jump"><a href="https://github.com/samiali38183/kevgate/tree/main/docs/real-run">See the scan data and ranking</a> <a href="#limits">Limits of the comparison</a></p></section>')
     steps = "".join(f"<li>{esc(step)}</li>" for step in WALKTHROUGH[slug])
     return (f'<section class="project-brief" aria-label="Project summary">'
             f'<p class="label">The problem</p><h2 class="brief-question">{esc(question)}</h2><p>{esc(answer)}</p>'
@@ -259,6 +277,7 @@ def home(ctx: dict) -> str:
     items.append(("call-kettle", {**ck, "version": ""}))
     for i, (slug, p) in enumerate(items, 1):
         ver = f' <span class="ver">{esc(ver_of(p))}</span>' if p["version"] else ""
+        anchor, proof = PROOF_PATHS.get(slug, ("", "Read the case study"))
 
         feats.append(
             f'<li class="feat"><div class="feat-text">'
@@ -266,7 +285,7 @@ def home(ctx: dict) -> str:
             f'<h3><a href="/projects/{slug}/">{esc(PROJECT_NOTES[slug][0])}</a></h3>'
             f'<p class="project-name">{esc(p["name"])}</p>'
             f'<p class="blurb">{esc(PROJECT_NOTES[slug][1])}</p>'
-            f'<p class="links"><a class="work-cta" href="/projects/{slug}/">See how it works <span aria-hidden="true">→</span><span class="vh">: {esc(p["name"])}</span></a> '
+            f'<p class="links"><a class="work-cta" href="/projects/{slug}/{anchor}">{esc(proof)} <span aria-hidden="true">→</span><span class="vh">: {esc(p["name"])}</span></a> '
             f'<a href="{GH}/{slug}">GitHub<span class="vh">: {esc(p["name"])}</span></a></p></div>{figure(p)}</li>')
     research = []
     for slug in ("fuzzdiff", "kev-risk-prioritization"):
@@ -301,6 +320,7 @@ def home(ctx: dict) -> str:
 <h2 id="exp">Experience</h2>
 <div class="entry">
 <p class="entry-h"><strong>Vulnerability Assessment Team analyst intern</strong>, U.S. Department of Homeland Security (CBP), HS-POWER program. Ashburn, VA. Summer 2026.</p>
+<p>I matched scanner findings against CISA’s Known Exploited Vulnerabilities catalog to help decide what to fix first.</p>
 <ul>{bullets}</ul>
 <p class="note-line">Work product is not published; the public projects use synthetic or open data. <a href="/experience/">Education and details</a></p>
 </div>
