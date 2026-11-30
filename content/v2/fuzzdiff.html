@@ -1,0 +1,69 @@
+<article class="case">
+<p class="crumb"><a href="/projects/">Projects</a> / Memory safety and fuzzing</p>
+<h1>fuzzdiff</h1>
+<p class="lede">I ported picohttpparser, a small HTTP/1.x parser written in C, to safe Rust. Then I built a harness that runs the C original, my port and a third parser (httparse) on the same bytes and reports every difference.</p>
+<ul class="case-links"><li>Rust, C, libFuzzer, Miri, ASan/UBSan</li><li><a href="https://github.com/samiali38183/fuzzdiff">Source</a></li><li><a href="https://github.com/samiali38183/fuzzdiff/releases/tag/v0.2.0">Release v0.2.0</a></li><li><a href="https://github.com/samiali38183/fuzzdiff/blob/main/docs/DIFFERENTIAL_HTTPARSE.md">httparse comparison</a></li></ul>
+
+<section>
+<h2>The problem</h2>
+<p>Network parsers written in C keep shipping the same bugs: reads past the end of a buffer, length math that wraps, off-by-ones. Rewriting one in a memory-safe language only helps if the rewrite still behaves like the original.</p>
+<p>picohttpparser is a good subject. It is 715 lines of C, it parses hostile input, and it is full of the pointer idioms behind those bugs. The goal was to show the port behaves the same, with evidence, and then find out what "the same" leaves out.</p>
+</section>
+
+<section>
+<h2>How it works</h2>
+<p>The Rust crate forbids unsafe code, has no dependencies and never allocates. It covers request heads, response heads, header blocks and an incremental chunked decoder. The C code is vendored unmodified and built next to it.</p>
+<p>The harness turns fuzzer bytes into a test case (entry point, header slots, how a chunked body is split across calls), runs both parsers and labels the result <code>Equal</code>, <code>BothReject</code>, <code>RustStricter</code> or <code>Divergence</code>. <code>RustStricter</code> only covers two documented deviations. A divergence fails the tests and the CI fuzz job.</p>
+<p>Two details mattered most. The C chunked decoder walks the buffer with pointers; mine is an eight-state machine over two indices, where every read is <code>buf.get(i)</code>, so running out of input just ends the loop. And C returns "need more data" or "error" depending on which check it reaches first, so <code>request()</code> follows the exact C check order.</p>
+<p>On the C side, a small shim copies each input into a heap block of exactly its length. A one-byte over-read then lands outside the allocation, where AddressSanitizer can see it.</p>
+</section>
+
+<section>
+<h2>Testing the tester</h2>
+<p>To check the harness itself, I planted five bugs behind a <code>mutants</code> feature flag. With the flag off the check is a <code>const fn</code> that returns false, and the shipped parser contains none of them.</p>
+<p>Version 0.1.0 had three. A mutation sweep then found two one-line parser changes that no test noticed (the chunk overhead ratio and a status-line length guard), so I added them as seeded bugs four and five and wrote targeted cases. 0.1.0 also had a harness exception for folded headers that was too broad and would have let a real bug pass as expected; <a href="https://github.com/samiali38183/fuzzdiff/pull/2">pull request #2</a> narrowed it.</p>
+<p>In 0.2.0 all five are caught. The suite is 39 tests with 95.53% line coverage of <code>src/</code>.</p>
+<pre><code>$ cargo test --release -p fuzzdiff-harness --features mutants --test mutants -- --nocapture
+HeaderLenOffByOne: generator caught after 3 inputs in 68.2µs as ResultMismatch
+MissingBoundsCheck: generator caught after 286 inputs in 1.1411ms as RustPanic
+WrongStateAfterCrlf: generator caught after 8 inputs in 37.5µs as ResultMismatch
+OverheadRatio: generator did not catch it in 2000000 inputs (6.0865621s)
+OverheadRatio: targeted case #1 catches it as ResultMismatch
+StatusGuard: generator caught after 10085 inputs in 30.3468ms as ResultMismatch
+StatusGuard: targeted case #4 catches it as ResultMismatch
+control (no mutant): 500000 inputs and 9 targeted cases, no divergence, 1.5399282s
+test result: ok. 1 passed</code></pre>
+</section>
+
+<section id="what-agreement-means">
+<h2>What matching C actually means</h2>
+<p>Agreeing with picohttpparser says nothing about agreeing with anyone else. For 0.2.0 I added httparse 1.10.1, the parser hyper builds on, and ran a deterministic sweep of 2,000,000 inputs through all three.</p>
+<p>picohttpparser and my port differed on 0 of them. httparse disagreed with both on 609,278. Every one of those is attributed to a documented class, and CI fails if a new class shows up. The share is high because the mutator keeps producing folded headers, doubled spaces and odd version digits.</p>
+<div class="scroll-x"><table class="tbl">
+<thead><tr><th scope="col">Input feature</th><th scope="col" class="num">Disagreeing inputs</th><th scope="col">Usually stricter</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>HTTP/1.x</code> with x other than 0 or 1</th><td class="num">404,441</td><td>httparse</td></tr>
+<tr><th scope="row">Obsolete line folding</th><td class="num">258,293</td><td>httparse</td></tr>
+<tr><th scope="row">More than one SP in the start line</th><td class="num">104,350</td><td>httparse</td></tr>
+<tr><th scope="row">Octets 0x80 to 0xFF in the start line</th><td class="num">16,527</td><td>httparse</td></tr>
+<tr><th scope="row">Status code outside 100 to 599</th><td class="num">6,495</td><td>picohttpparser</td></tr>
+<tr><th scope="row">Extra empty lines before the request line</th><td class="num">1,492</td><td>picohttpparser</td></tr>
+</tbody></table></div>
+<p>An input can carry more than one feature, so the rows overlap. Matching the original means inheriting its leniency choices too. None of these is a bug in the C code.</p>
+</section>
+
+<section id="limits">
+<h2>Caveats</h2>
+<ul>
+<li>The fuzzing is a smoke run: five libFuzzer legs at 120 s each in CI, including the C SSE4.2 path. They never reach the overhead guard or the out-of-range <code>last_len</code> case.</li>
+<li>I found no new vulnerability in picohttpparser.</li>
+<li>The httparse comparison covers head parsing and the first chunk-size line, httparse in its default configuration, two parsers on one input. It does not model a proxy in front of a server.</li>
+<li>The Rust port is about 1.4x to 1.5x slower at parsing heads, and I haven't profiled why. Miri runs on the pure-Rust crate only.</li>
+</ul>
+</section>
+
+<section>
+<h2>What I'd do next</h2>
+<p>Longer fuzz runs with targets that reach the overhead guard and <code>last_len</code>, and a profile of the head-parsing gap.</p>
+</section>
+</article>

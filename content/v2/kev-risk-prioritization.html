@@ -1,0 +1,42 @@
+<article class="case">
+<p class="crumb"><a href="/projects/">Projects</a> / Vulnerability management</p>
+<h1>kev-risk-prioritization</h1>
+<p class="lede">A single-file Python script that ranks vulnerability scan findings for patching. Known-exploited CVEs from CISA's KEV catalog get the biggest boost, then asset criticality, EPSS and CVSS.</p>
+<ul class="case-links"><li>Python, standard library only</li><li><a href="https://github.com/samiali38183/kev-risk-prioritization">Source</a></li><li><a href="/projects/kevgate/">kevgate, the fuller version</a></li></ul>
+
+<section>
+<h2>The problem</h2>
+<p>Sorting a scanner export by CVSS alone ignores whether anyone is exploiting the bug. CISA's KEV catalog lists CVEs that attackers are already using, so a finding on that list should usually jump the queue.</p>
+</section>
+
+<section>
+<h2>How it works</h2>
+<p>You give it a CSV of findings (CVE, asset, asset criticality 1 to 8, EPSS, days open, optional CVSS) and a KEV file in CISA's JSON format. Each CVE is matched against the catalog and scored:</p>
+<pre><code>risk = 100 * ( 0.40*kev + 0.25*(acr/8) + 0.20*epss + 0.20*(cvss/10) ) / 1.05</code></pre>
+<p>Dividing by the weight total keeps every score between 0 and 100. KEV weighs as much as EPSS and CVSS combined, so on the same asset a KEV finding always outranks a non-KEV one. If a list has no CVSS column, that term is dropped and the rest is renormalized. A list that mixes rows with and without CVSS is refused with exit code 2 unless you pass <code>--allow-mixed</code>, because the two kinds of score sit on different scales.</p>
+<p>Output is text, CSV or JSON. Ties break on a fixed sort order, so the same input always gives the same ranking. There are 63 tests.</p>
+</section>
+
+<section>
+<h2>What it does on the demo data</h2>
+<p>The demo file has 20 findings: real KEV CVE IDs with invented assets and scores.</p>
+<pre><code>  #  risk  KEV CVE              CVSS  EPSS ACR days  asset
+  1  99.4  yes CVE-2021-44228   10.0 0.970   8   42  web-portal-01
+  ...
+ 12  85.0  yes CVE-2021-34527    8.8 0.960   4  160  print-srv-03
+ 13  38.5  -   CVE-2023-99996    8.8 0.050   7   22  backup-srv-02</code></pre>
+<p>All 12 KEV findings land in the top 12. A CVSS-only sort puts 9 there. I also ran it on a pinned snapshot of the real KEV catalog (1,779 entries) and real EPSS scores: on a 2,000-row list with 100 KEV CVEs and invented assets, the script ranked all 100 in its top 100, and EPSS alone ranked 65 there.</p>
+</section>
+
+<section id="limits">
+<h2>Caveats</h2>
+<ul>
+<li>The weights are my choice. No patching-outcome data backs them, and with KEV at 0.40 the KEV-first ordering comes mostly from the formula itself.</li>
+<li>Every asset value in the repo is invented. I haven't run it on a real scanner export.</li>
+<li>EPSS and KEV overlap as signals, so combining them double counts somewhat.</li>
+<li>It is a ranking script. It doesn't model internet exposure or remediation deadlines, and it doesn't implement CISA BOD 26-04.</li>
+</ul>
+</section>
+
+<p class="small muted">The same scoring idea grew into <a href="/projects/kevgate/">kevgate</a>, which serves the scoring as an API.</p>
+</article>

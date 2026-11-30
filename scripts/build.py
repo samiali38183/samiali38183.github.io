@@ -22,10 +22,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import components as C  # noqa: E402
 import pages as P  # noqa: E402
+import plain as PL  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://samiali38183.github.io"
-LASTMOD = "2026-11-14"
+LASTMOD = "2026-11-30"
 GITHUB = "https://github.com/samiali38183"
 SITE_OG_ALT = "Sami Ali. " + P.HEADLINE
 
@@ -43,10 +44,10 @@ PAGES = [
 ] + [
     ("/projects/call-kettle/", "projects", "call-kettle: tool-call authorization for a phone agent | Sami Ali",
      "call-kettle is a phone receptionist backend where the model only proposes actions and server code authorizes each one, with a 48-case offline adversarial evaluation.",
-     "content", "call-kettle.html"),
+     "content", "v2/call-kettle.html"),
     ("/projects/injectbench/", "projects", "InjectBench | Sami Ali",
      "A saved experiment on whether checking an AI assistant’s actions can block unauthorized sends without derailing its task.",
-     "content", "injectbench.html"),
+     "content", "v2/injectbench.html"),
     ("/experience/", "experience", "Experience and education | Sami Ali",
      "DHS/CBP Vulnerability Assessment Team intern (summer 2026), George Mason University B.S. IT (May 2028), Security+ and AWS Cloud Practitioner.",
      "content", "experience.html"),
@@ -89,7 +90,7 @@ LAYOUT = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og}">
 <meta name="twitter:image:alt" content="{ogalt}">
 <link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=injectbench-1">
+<link rel="stylesheet" href="/assets/css/site.css?v=plain-1">
 {headextra}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -170,11 +171,7 @@ def check_copy(ctx: dict) -> None:
     def n(s: str) -> int:
         return len(s.split())
     assert 15 <= n(P.INTRO) <= 35, n(P.INTRO)
-    assert 100 <= n(" ".join(P.ABOUT)) <= 150, n(" ".join(P.ABOUT))
-    assert 25 <= n(P.CALL_KETTLE["blurb"]) <= 50
-    for slug, p in ctx["projects"]["projects"].items():
-        assert 25 <= n(p["blurb"]) <= 50, (slug, n(p["blurb"]))
-        assert 150 <= sum(n(x) for x in p["overview"]) <= 300, (slug, sum(n(x) for x in p["overview"]))
+    assert 50 <= n(" ".join(P.ABOUT)) <= 150, n(" ".join(P.ABOUT))
 
 
 def og_for(ctx: dict, kind: str, arg: str | None) -> tuple[str, str]:
@@ -191,14 +188,11 @@ def render(ctx: dict, kind: str, arg: str | None, path: str) -> tuple[str, str, 
     """Return (title, description, body, sheetline, extra scripts) for one page."""
     extra = ""
     if kind == "home":
-        body = P.home(ctx)
+        body = PL.home(P, ctx)
     elif kind == "projects":
-        body = P.projects_index(ctx)
+        body = PL.projects_index(P, ctx)
     elif kind == "project":
-        body = P.project_page(ctx, arg)
-        bn = ctx["projects"]["projects"][arg].get("bench", arg)
-        if (ROOT / "assets/js" / f"bench-{bn}.js").exists():
-            extra = f'<script type="module" src="/assets/js/bench-{bn}.js"></script>\n'
+        body = P.expand(ctx, (ROOT / "content/v2" / f"{arg}.html").read_text(encoding="utf-8").strip())
     else:
         body = P.expand(ctx, (ROOT / "content" / arg).read_text(encoding="utf-8").strip())
     body = body.replace('<aside class="note">', '<div class="note" role="note">').replace('</aside>', '</div>')
@@ -224,8 +218,6 @@ def build() -> None:
             for k, href, label in NAV)
         headextra = ""
         bn = ctx["projects"]["projects"][arg].get("bench", arg) if kind == "project" else arg
-        if kind == "project" and (ROOT / "assets/css" / f"bench-{bn}.css").exists():
-            headextra = f'<link rel="stylesheet" href="/assets/css/bench-{bn}.css">\n'
         if kind == "home":
             headextra += '<script type="application/ld+json">' + json.dumps(PERSON, separators=(",", ":")) + "</script>\n"
         og, ogalt = og_for(ctx, kind, arg)

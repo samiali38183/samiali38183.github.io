@@ -249,9 +249,9 @@ def project_brief(slug: str) -> str:
 
 
 ABOUT = [
-    "I'm an IT student at George Mason University with a cybersecurity minor, B.S. expected May 2028. Before that I finished an A.S. in Information Technology at Northern Virginia Community College in May 2026.",
+    "I'm an IT student at George Mason University with a cybersecurity minor, B.S. expected May 2028.",
     "In summer 2026 I interned on the DHS/CBP Vulnerability Assessment Team. I matched Nessus/Tenable results against CISA's Known Exploited Vulnerabilities catalog, designed a way to rank findings for remediation, and built a Power BI dashboard and briefing for leadership.",
-    "My own projects are mostly detection engineering, static analysis and vulnerability prioritization. Each write-up lists what the tool missed next to what it found. I hold CompTIA Security+ and AWS Certified Cloud Practitioner."]
+    "My own projects are mostly detection engineering, static analysis and vulnerability prioritization. Each write-up shows what the tool caught and what it missed. I hold CompTIA Security+ and AWS Certified Cloud Practitioner."]
 CALL_KETTLE = {
     "name": "call-kettle", "kind": "AI agent security, Python", "url": "/projects/call-kettle/", "repo": GH + "/call-kettle",
     "blurb": "Public snapshot of a phone receptionist backend. Server code checks each booking request the model makes. The 48 offline cases use a scripted model and synthetic data; the deployed service was not part of the test.",

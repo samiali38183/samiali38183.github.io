@@ -1,0 +1,63 @@
+<article class="case">
+<p class="crumb"><a href="/projects/">Projects</a> / Application security</p>
+<h1>sinkline</h1>
+<p class="lede">A static taint analyzer for Python web apps. It follows request data through functions and files and reports it when it reaches a dangerous call, like a SQL query or a shell command, without a sanitizer for that bug class. Pure Python on the standard <code>ast</code> module, no dependencies.</p>
+<ul class="case-links"><li>Python, ast, SARIF</li><li><a href="https://github.com/samiali38183/sinkline">Source</a></li><li><a href="https://samiali38183.github.io/sinkline/">Sample HTML report</a></li><li><a href="https://github.com/samiali38183/sinkline/releases/tag/v0.5.1">Release v0.5.1</a></li></ul>
+
+<section id="held-out-result">
+<h2>Held-out result</h2>
+<p>I tested it on 346 labeled bugs from CodeQL's Python query tests, written for a different analyzer. Labels, scorer and rules were frozen before any tool ran, with no code changes afterwards.</p>
+<p>Two tiers, scored separately: 219 bugs in taint classes sinkline has rules for, and 127 single-call or config checks like weak crypto and cookie flags, which it doesn't attempt. I kept the second tier so the test wasn't limited to what I built it to find.</p>
+<div class="scroll-x"><table class="tbl">
+<thead><tr><th scope="col">Tool</th><th scope="col" class="num">Taint bugs found (of 219)</th><th scope="col" class="num">False positives</th><th scope="col" class="num">Precision</th><th scope="col" class="num">Other bugs found (of 127)</th></tr></thead>
+<tbody>
+<tr><th scope="row">sinkline</th><td class="num">88</td><td class="num">26</td><td class="num">0.77</td><td class="num">0</td></tr>
+<tr><th scope="row">Bandit 1.9.4</th><td class="num">34</td><td class="num">10</td><td class="num">0.77</td><td class="num">30</td></tr>
+<tr><th scope="row">Semgrep OSS 1.185.0</th><td class="num">53</td><td class="num">62</td><td class="num">0.46</td><td class="num">23</td></tr>
+</tbody></table></div>
+<p>On the classes it was built for, sinkline found more than twice as many bugs as Bandit at the same precision. Bandit ran with default rules and Semgrep with its <code>p/python</code> and <code>p/owasp-top-ten</code> registry rules, which have few taint rules.</p>
+<p>Turning the validation guards off added 13 false positives and only 3 more finds, so the guards pay for themselves.</p>
+</section>
+
+<section>
+<h2>How it works</h2>
+<p>The engine is an abstract interpreter over the Python AST and runs in two passes. Pass 1 analyzes every function with its parameters bound to symbolic labels and records which ones reach the return value or a sink. It repeats until no summary changes. Pass 2 runs with real sources and looks up the summary at each call site, which is how a form field read in one file gets traced to SQL built in another.</p>
+<p>Sanitizers are scoped to a CWE. <code>shlex.quote</code> clears command injection only, <code>html.escape</code> clears XSS only, and <code>int()</code> clears everything. At a branch merge the cleared CWEs are intersected, so a value is clean only if both branches cleaned it.</p>
+<p>Sources, sinks and sanitizers live in a data table: 30 sources, 151 sink signatures, 38 sanitizers. Sinks that are only dangerous with certain arguments carry a keyword gate, like <code>subprocess.run(shell=True)</code> or <code>yaml.load</code> without <code>SafeLoader</code>. Adding a sink is one line. There are 43 rules mapped to OWASP 2021 and CWE, with text, JSON, SARIF and HTML output, a GitHub Action and a pre-commit hook.</p>
+</section>
+
+<section>
+<h2>What a finding looks like</h2>
+<p>One of five findings on vulpy, a deliberately vulnerable Flask app. The source is in <code>mod_user.py</code> and the SQL is built in <code>libuser.py</code>. The same scan reports nothing in the <code>good/</code> tree, which defines the same function names.</p>
+<pre><code>[CRITICAL] SL-SQLI-001 A03:2021 CWE-89  bad/mod_user.py:20:20
+  SQL built from tainted data
+  flask.request.form reaches sqlite3.Cursor.execute (inside login, bad/libuser.py:12) without a sanitizer for CWE-89.
+  ┌ source     bad/mod_user.py:16  username = request.form.get('username')  # flask.request.form
+  │ propagate  bad/mod_user.py:16  username = request.form.get('username')  # .get()
+  │ call       bad/mod_user.py:20  username = libuser.login(username, password)  # passed as `username` to login()
+  └ sink       bad/libuser.py:12  user = c.execute(&quot;SELECT * FROM users WHERE username = '{}' and password = '{}'&quot;.format(username  # sqlite3.Cursor.execute inside login()
+  fix: Use parameterized queries: cursor.execute('... WHERE id = ?', (user_id,))</code></pre>
+<p>The <a href="https://samiali38183.github.io/sinkline/">sample HTML report</a> shows the same traces for the test corpus.</p>
+</section>
+
+<section>
+<h2>Earlier benchmark and a bug in my own Action</h2>
+<p>Before that I used OWASP BenchmarkPython. On its ten taint categories (240 vulnerable, 437 safe cases) version 0.4.1 scored +0.21 (TPR minus FPR). I fixed what its misses showed, and 0.5.1 scores +0.52, against +0.07 for Bandit and +0.04 for Semgrep. Those fixes came from that suite's misses, so the CodeQL set is the fairer measure.</p>
+<p>I also found a script injection bug in sinkline's own GitHub Action. Its inputs were pasted into a shell line with <code>${{ inputs.* }}</code>, so a hostile value could run commands on the runner. Since 0.4.1 the inputs go through <code>env:</code>, quoted, and a test runs the script with hostile values.</p>
+</section>
+
+<section id="limits">
+<h2>Caveats</h2>
+<ul>
+<li>Recall on the held-out taint bugs is 40%, so it misses 60%. All 23 NoSQL injection bugs were missed despite a rule for that class. I suspect receiver-type resolution on <code>pymongo</code> attribute chains; unconfirmed.</li>
+<li>Turning interprocedural summaries off changed no held-out result. The CodeQL snippets rarely pass a source through a user function, so the cross-file claim rests on my own 109-line corpus and the vulpy example.</li>
+<li>Snippet-sized programs, CodeQL's labels, one run. I didn't run CodeQL, Pysa or Semgrep taint mode with custom rules, which would likely do better.</li>
+<li>Over all 14 BenchmarkPython categories Bandit leads, +0.36 to +0.27, because sinkline has no weak hash, weak random or cookie checks.</li>
+</ul>
+</section>
+
+<section>
+<h2>What I'd do next</h2>
+<p>Dig into the held-out misses (NoSQL and most SSRF cases) and test any fix on a new, untouched set.</p>
+</section>
+</article>

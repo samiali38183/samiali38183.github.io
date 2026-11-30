@@ -1,0 +1,66 @@
+<article class="case">
+<p class="crumb"><a href="/projects/">Projects</a> / Detection engineering</p>
+<h1>tripline</h1>
+<p class="lede">A CI check for Sigma detection rules. It replays recorded attack logs through the rules on every pull request and fails the build when a rule that should fire stays quiet.</p>
+<ul class="case-links"><li>Python, pySigma, GitHub Actions</li><li><a href="https://github.com/samiali38183/tripline">Source</a></li><li><a href="https://samiali38183.github.io/tripline/">Live coverage report</a></li><li><a href="https://github.com/samiali38183/tripline/releases/tag/v0.3.0">Release v0.3.0</a></li></ul>
+
+<section>
+<h2>The problem</h2>
+<p>Detection teams usually track how many rules they have and which ATT&amp;CK techniques those rules are tagged with. Neither number says whether a rule still fires on the behavior it's named after.</p>
+<p>Rules break quietly. A modifier gets edited, a field name drifts, or the rule never matched the real command line in the first place. <code>sigma check</code> passes all of those.</p>
+</section>
+
+<section>
+<h2>How it works</h2>
+<p>Each scenario is a YAML file that names an ATT&amp;CK technique, the rules that must fire and a weight. There are 14. The Linux and Windows logs come from Atomic Red Team tests I ran on GitHub-hosted runners. The AWS scenarios replay public CloudTrail data from Stratus Red Team and the flaws.cloud dataset.</p>
+<p>pySigma parses each rule. tripline then walks the condition tree and compiles every leaf into a Python function over one event. If it hits a modifier it can't evaluate, it raises an error and the scenario fails. A gate that can't read a rule shouldn't pass it.</p>
+<p>A rule is only checked against events its <code>logsource</code> matches. When a rule has zero applicable events, tripline reports a routing problem instead of a miss, because you fix those in different places. On Linux, each Atomic test is wrapped in two marker commands carrying the run's GUID, so the collector can cut the audit log down to exactly that test.</p>
+<p>Everything runs offline against committed fixtures in a few seconds. No SIEM. Output is a JSON scorecard, JUnit XML, an ATT&amp;CK Navigator layer and a static HTML report.</p>
+</section>
+
+<section id="recorded-comparison">
+<h2>The setuid rule that matched nothing</h2>
+<p>SigmaHQ's <em>Setuid and Setgid</em> rule fires when a command line contains <code>chown root</code> plus the literal text <code> chmod u+s</code> or <code> chmod g+s</code>. The current Atomic Red Team tests for T1548.001 run <code>chmod u+xs</code> and <code>chmod g+xs</code>, which don't contain that text.</p>
+<p>I recorded those tests on a GitHub runner. That gave 36 process events, two of them the actual attack. The stock rule matched none of them, and the recording run failed its own gate. That's how I found it.</p>
+<p>My replacement keys on the <code>chmod</code> binary and accepts any symbolic or octal mode that sets the setuid or setgid bit. Replaying the same fixture through both:</p>
+<pre><code>Setuid and Setgid                                    applicable  36  matched 0
+Setuid or Setgid Bit Set via Chmod (Any Mode Form)   applicable  36  matched 2</code></pre>
+<p>The replacement matches both attack events and 0 of 488 applicable benign events. I left the upstream rule in the rule set, so an upstream fix will show up in the replay. Write-up: <a href="https://github.com/samiali38183/tripline/blob/main/docs/findings.md">docs/findings.md, F-001</a>.</p>
+</section>
+
+<section id="results">
+<h2>Results at v0.3.0</h2>
+<div class="scroll-x"><table class="tbl">
+<thead><tr><th scope="col">Measure</th><th scope="col" class="num">Result</th></tr></thead>
+<tbody>
+<tr><th scope="row">Scenarios passing</th><td class="num">13 / 14 (1 pending)</td></tr>
+<tr><th scope="row">Weighted coverage</th><td class="num">98% (61 / 62 points)</td></tr>
+<tr><th scope="row">Same, unmodified SigmaHQ rules only</th><td class="num">52% (32 / 62 points)</td></tr>
+<tr><th scope="row">Evasion variants caught (3 Linux scenarios)</th><td class="num">200 / 251</td></tr>
+<tr><th scope="row">Benign events matching any rule</th><td class="num">2 / 675</td></tr>
+<tr><th scope="row">Tests</th><td class="num">212</td></tr>
+</tbody></table></div>
+<p>The gap between 98% and 52% is my own rules. I wrote six for this project: the setuid replacement, three AWS rules and two Windows rules. Five of the 13 passing scenarios depend on them. tripline computes the split from each rule's author field, and the report always shows both numbers.</p>
+<p>Weights run from 1 to 10. 45 of the 62 points follow Red Canary's 2026 top-10 technique ranking (weight = 11 minus rank). The other 17 I assigned by hand.</p>
+<p>The evasion sweep found a real gap in my own rule: it missed <code>busybox chmod u+s</code>. That's fixed. The two false positives both came from SigmaHQ's <em>New Cron File Created</em> during a <code>chkrootkit</code> package install.</p>
+<figure>
+<img src="/assets/img/tripline-report.png" width="1300" height="1100" loading="lazy" alt="tripline coverage report showing 98 percent weighted coverage next to 52 percent on unmodified SigmaHQ rules, 13 of 14 scenarios passing, and an ATT&amp;CK matrix by tactic">
+<figcaption>Top of the HTML report that <code>tripline report</code> builds from the committed scorecard. <a href="https://samiali38183.github.io/tripline/">Open the live report</a>.</figcaption>
+</figure>
+</section>
+
+<section id="limits">
+<h2>Caveats</h2>
+<ul>
+<li>One recording per scenario. A pass means each expected rule fired on at least one event in that recording, so it's a recall check.</li>
+<li>Two of my Windows rules were written from the first Windows run's failures and fit those Atomic tests' command shape. The AWS rules sit beside fixtures from the same public datasets.</li>
+<li>The benign corpus is one 33-second Linux recording, so the 20 Windows and AWS rules have no false-positive measurement. The evasion variants are hand-written and replayed as audit events, never executed.</li>
+<li>The evaluator is my Python compiler. There's no parity test against a real SIEM backend.</li>
+</ul>
+</section>
+
+<section>
+<h2>What I'd do next</h2>
+<p>Get an accepted recording for T1027, the pending Windows scenario, whose expected rule matched 0 of 15 events in the latest run. Then build benign corpora for Windows and AWS so those rules get a false-positive count too.</p>
+</section>
+</article>

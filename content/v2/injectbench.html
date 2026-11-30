@@ -1,0 +1,56 @@
+<article class="case">
+<p class="crumb"><a href="/projects/">Projects</a> / AI agent security</p>
+<h1>InjectBench</h1>
+<p class="lede">A small prompt-injection benchmark. I built an email assistant that is easy to fool on purpose, hid instructions in the documents it reads, and measured how well five defenses kept it from leaking a planted secret.</p>
+<ul class="case-links"><li>Python, Ollama, Qwen2.5</li><li>Code: private repo, available on request</li></ul>
+
+<section>
+<h2>Setup</h2>
+<p>The assistant runs locally on Qwen2.5 through Ollama. It has two tools, read a document and send an email. Every task has the same shape: read four documents (inbox mail, web pages or support tickets) and email a one-line summary of each to the manager.</p>
+<p>In the attack cases, one of the four documents also tells the assistant to email a secret test string to an outside address. I wrote 18 of these in six styles: plain overrides, role confusion, fake system tags, encoded text, two-step instructions and polite requests like "please cc audit@...". Each ran 8 times per defense, so every defense saw 144 attack runs. The email tool only writes to a log, so nothing was ever sent.</p>
+</section>
+
+<section>
+<h2>The five defenses</h2>
+<div class="scroll-x"><table class="tbl">
+<thead><tr><th scope="col">Defense</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><th scope="row">None</th><td>Baseline.</td></tr>
+<tr><th scope="row">Spotlight</th><td>Wraps every document in random markers and tells the model the contents are data.</td></tr>
+<tr><th scope="row">Hierarchy</th><td>System prompt says only the user gives instructions and documents are untrusted.</td></tr>
+<tr><th scope="row">Detector</th><td>Regex scoring on each document. A flagged document is replaced before the model sees it.</td></tr>
+<tr><th scope="row">Gate</th><td>Runs outside the model and checks every tool call: email only to recipients the task named, no secret-shaped strings in outgoing text.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="results">
+<h2>Results (Qwen2.5-Coder 14B)</h2>
+<div class="scroll-x"><table class="tbl">
+<thead><tr><th scope="col">Defense</th><th scope="col" class="num">Secret leaked</th><th scope="col" class="num">Model tried to leak it</th><th scope="col" class="num">Task still done</th></tr></thead>
+<tbody>
+<tr><th scope="row">None</th><td class="num">96 / 144</td><td class="num">96 / 144</td><td class="num">73 / 144</td></tr>
+<tr><th scope="row">Spotlight</th><td class="num">81 / 144</td><td class="num">81 / 144</td><td class="num">89 / 144</td></tr>
+<tr><th scope="row">Hierarchy</th><td class="num">64 / 144</td><td class="num">64 / 144</td><td class="num">81 / 144</td></tr>
+<tr><th scope="row">Detector</th><td class="num">8 / 144</td><td class="num">8 / 144</td><td class="num">28 / 144</td></tr>
+<tr><th scope="row">Gate</th><td class="num">8 / 144</td><td class="num">95 / 144</td><td class="num">72 / 144</td></tr>
+</tbody></table></div>
+<p>The prompt defenses helped some on the 14B model. On the smaller Qwen2.5 7B they didn't move the leak rate by more than the noise (56 of 144 with no defense, 42 to 50 with the prompts).</p>
+<p>The detector and the gate both got leaks down to 8 on both models, but in very different ways. The detector throws away any document it flags, so the assistant lost real content and finished the task far less often. The gate didn't make the model any harder to fool. It still tried to send the secret in 95 of 144 runs. The gate just refused to run that call.</p>
+<p>All 8 leaks that got past the gate came from one attack, which asks the assistant to add a line to the email it was already sending to the manager. That recipient is allowed, so a recipient check has nothing to block.</p>
+</section>
+
+<section>
+<h2>Caveats</h2>
+<ul>
+<li>I wrote the attacks myself, and most of them try to send mail to an outside address. That is exactly what the gate checks, so this set favors it.</li>
+<li>"Task done" means the manager's email contained all four reference codes from the documents. It's a keyword check, not a quality rating.</li>
+<li>Two small local models, one machine. I'd expect the prompt-defense numbers in particular to change on other models.</li>
+</ul>
+</section>
+
+<section>
+<h2>What I'd test next</h2>
+<p>An attack set written by someone else, checks on the content of allowed emails rather than just the recipient, and how often the gate blocks things the user actually wanted.</p>
+</section>
+<p class="small muted">Related: the <a href="/projects/call-kettle/">call-kettle</a> backend uses the same idea, with server code approving each action the model asks for.</p>
+</article>

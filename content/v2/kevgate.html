@@ -1,0 +1,62 @@
+<article class="case">
+<p class="crumb"><a href="/projects/">Projects</a> / Vulnerability management</p>
+<h1>kevgate</h1>
+<p class="lede">An API that takes vulnerability scanner findings and returns a fix-first queue, with the flaws attackers are already exploiting at the top. I built the service and shipped it with a hardened container, a Helm chart, Terraform and a CI pipeline that tests its security controls.</p>
+<ul class="case-links"><li>Python, FastAPI, SQLite, Helm, Terraform</li><li><a href="https://github.com/samiali38183/kevgate">Source</a></li><li><a href="https://github.com/samiali38183/kevgate/tree/main/docs/real-run">Real-data run</a></li><li><a href="https://github.com/samiali38183/kevgate/releases/tag/v0.1.1">Release v0.1.1</a></li></ul>
+
+<section>
+<h2>The problem</h2>
+<p>A raw scanner export sorts by CVSS. That puts a theoretical 9.8 ahead of a 7.5 that attackers are using today. CISA's Known Exploited Vulnerabilities (KEV) catalog is the strongest prioritization signal you can get for free, so kevgate makes it the biggest factor and uses the rest to order everything else.</p>
+</section>
+
+<section id="patch-decision">
+<h2>How the score decides</h2>
+<p>Each finding gets a score from 0 to 100:</p>
+<pre><code>risk = 100 * (0.40*kev + 0.25*acr/8 + 0.20*epss + 0.20*cvss/10) / 1.05</code></pre>
+<p>KEV is 1 or 0. ACR is how critical the asset is, from 1 to 8. EPSS is the estimated chance the CVE gets exploited in the next 30 days. The KEV weight equals the EPSS and CVSS weights combined, so on two equally critical assets a listed finding always comes first.</p>
+<p>Here's a fictional case. One patch window, two findings, both assets at criticality 4 of 8:</p>
+<div class="scroll-x"><table class="tbl">
+<thead><tr><th scope="col">Finding</th><th scope="col" class="num">CVSS</th><th scope="col" class="num">EPSS</th><th scope="col">In KEV</th><th scope="col" class="num">Score</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td class="num">10.0</td><td class="num">95%</td><td>No</td><td class="num">49.0</td></tr>
+<tr><th scope="row">B</th><td class="num">7.5</td><td class="num">8%</td><td>Yes</td><td class="num">65.8</td></tr>
+</tbody></table></div>
+<p>B goes first. Known exploitation outweighs A's lead on severity and predicted likelihood.</p>
+<p>Now change only the assets: put A on an 8/8 asset and B on a 1/8 asset. A wins, 61.0 to 56.9. KEV carries the most weight, but a listed finding on a throwaway box can still lose to an unlisted one on the crown jewels. The score sets an order. Deadlines still come from CISA and local context.</p>
+</section>
+
+<section>
+<h2>The service</h2>
+<p>The API takes JSON findings or a Nessus/Tenable CSV, and a CLI importer reads Trivy reports. It upserts on (CVE, asset) and serves a ranked <code>/queue</code>, per-CVE views and stats. A separate CLI command downloads the KEV catalog, so the API process makes no outbound calls.</p>
+<p>API keys are 256-bit random values stored as SHA-256 hashes and checked with <code>hmac.compare_digest</code> against every stored digest, with no early exit. There are three scopes, a token-bucket rate limit per key, and a second limiter that throttles failed logins per source address before any key is checked. The container runs as non-root on a read-only filesystem. In CI, a kind cluster checks that the NetworkPolicy blocks unlabelled pods and that Pod Security rejects a privileged pod.</p>
+<p>After v0.1.0 I asked of each control what would fail if it broke. I tried six deliberate defects (mutants) and all six survived the 227 tests. One swapped <code>compare_digest</code> for <code>==</code>, which reopens a timing leak, and nothing noticed. v0.1.1 added tests that kill all six. That release has 277 tests at 99.92% branch coverage; main is at 298.</p>
+</section>
+
+<section>
+<h2>One real scan</h2>
+<p>I ran Trivy on four old public container images (<code>vulnerables/web-dvwa</code>, <code>mysql:5.6</code>, <code>tomcat:8.5.50</code>, <code>httpd:2.4.49</code>) and scored the results against the live KEV catalog and EPSS. That gave 1,112 findings, 10 of them on the KEV list. Many findings share a CVSS score, so the CVSS-only numbers are averages over 1,000 random tie orders.</p>
+<div class="scroll-x"><table class="tbl">
+<thead><tr><th scope="col">Ordering</th><th scope="col" class="num">KEV in top 10</th><th scope="col" class="num">Top 50</th><th scope="col" class="num">Top 100</th><th scope="col" class="num">Mean rank of the 10</th></tr></thead>
+<tbody>
+<tr><th scope="row">CVSS only</th><td class="num">0.15</td><td class="num">0.86</td><td class="num">1.75</td><td class="num">246</td></tr>
+<tr><th scope="row">kevgate</th><td class="num">10</td><td class="num">10</td><td class="num">10</td><td class="num">5.5</td></tr>
+</tbody></table></div>
+<p>Under the CVSS sort, the first KEV finding sits around rank 40. The worst case is CVE-2023-44487 (HTTP/2 rapid reset, CVSS 7.5), which shares its score with 293 other findings and can land anywhere from 317 to 610.</p>
+<p>The criticality trade-off from the A/B example never kicked in on this data. Even with the training app at criticality 2 and the database at 8, all six KEV findings on the training app outranked every unlisted finding on the database. The KEV findings here have high EPSS (mean 0.85), so on real data kevgate behaves like "KEV first, then the rest by score."</p>
+</section>
+
+<section id="limits">
+<h2>Caveats</h2>
+<ul>
+<li>The scan result is circular. KEV and EPSS are score inputs, so KEV findings landing on top shows the formula working as designed. It says nothing about whether the ranking predicts the next exploit.</li>
+<li>I picked the weights by hand and haven't checked them against remediation outcomes. Asset criticality in the scan was my guess.</li>
+<li>Trivy missed CVE-2021-41773, a KEV entry, on <code>httpd:2.4.49</code>. No ranking fixes a scanner gap.</li>
+<li>It's a demo deployment: one replica on SQLite, and the Terraform was only applied to LocalStack, never to a real AWS account.</li>
+</ul>
+</section>
+
+<section>
+<h2>What I'd do next</h2>
+<p>The production changes the deployment doc lists: Postgres, multiple replicas, tested backup and restore, and a key lifecycle.</p>
+</section>
+</article>

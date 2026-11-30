@@ -1,0 +1,60 @@
+<article class="case">
+<p class="crumb"><a href="/projects/">Projects</a> / Web application security</p>
+<h1>vulnlab</h1>
+<p class="lede">Three small Flask apps with one planted web bug each, plus a fixed copy of each. I wrote tests that show the attack working on the vulnerable app and failing on the fix, then pointed my static analyzer and a Sigma log rule at the same bugs to see what each one catches.</p>
+<ul class="case-links"><li>Python, Flask, pytest, Sigma</li><li><a href="https://github.com/samiali38183/vulnlab">Source</a></li><li><a href="https://github.com/samiali38183/vulnlab/releases/tag/v0.1.1">Release v0.1.1</a></li><li><a href="https://github.com/samiali38183/vulnlab/blob/v0.1.1/docs/METHOD.md">Method</a></li></ul>
+
+<section>
+<h2>The three bugs</h2>
+<p>Each vulnerable service is under 60 lines and has no comment pointing at the bug.</p>
+<div class="scroll-x"><table class="tbl">
+<thead><tr><th scope="col">Lab</th><th scope="col">The bug</th><th scope="col">What the test shows</th></tr></thead>
+<tbody>
+<tr><th scope="row">01 SSRF through a redirect (CWE-918)</th><td>A link-preview endpoint checks the host of the URL once, then fetches it with a client that follows redirects.</td><td>The direct request to the internal address gets 403. The same request through a redirect on an allowed host gets 200 with the internal service's marker.</td></tr>
+<tr><th scope="row">02 SQL injection in ORDER BY (CWE-89)</th><td>The search text is a bound parameter, but the sort column goes into the SQL through an f-string.</td><td>A sort value that reads a second table changes the row order, so data the endpoint never returns decides what it returns.</td></tr>
+<tr><th scope="row">03 IDOR (CWE-639)</th><td>The invoice API checks that you're logged in on the read-by-id route but never checks the invoice is yours.</td><td>Another user's invoice comes back with 200 and their memo.</td></tr>
+</tbody></table></div>
+<p>Each proof test runs a control first, then asserts on a random marker created for that run. A guard refuses to bind or send anywhere except <code>localhost</code> or a literal loopback address, and 26 tests check that guard and the harness.</p>
+</section>
+
+<section id="fix-acceptance">
+<h2>When a fix counts</h2>
+<p>A fix passes two tests. The exact impact check that succeeded on the vulnerable service has to fail on the fixed one, and a second test has to show the fixed service still does its job.</p>
+<ul>
+<li><strong>SSRF:</strong> the app follows redirects itself, at most three hops, and checks every hop's host and resolved address. Only <code>http</code> is accepted.</li>
+<li><strong>SQL injection:</strong> the sort value is a key into a dictionary of the three real columns. The SQL only ever contains the dictionary's value. Anything else gets a 400.</li>
+<li><strong>IDOR:</strong> one helper decides ownership and every by-id route goes through it. Someone else's invoice answers 404, the same as a missing one, and authentication runs before the lookup.</li>
+</ul>
+<p>All 137 tests pass: 72 in the three lab directories (26, 9 and 37) and 65 shared tests for the guard, harness, log replay, captured scanner output and rule files.</p>
+<p>The first release, v0.1.0, passed its own tests and still had four defects, including a login that issued a token to an unknown user with a <code>null</code> password and an SSRF test suite that stayed green with the resolved-address check deleted. v0.1.1 fixes all four and adds a test for each.</p>
+</section>
+
+<section>
+<h2>What the scanner and the log rule caught</h2>
+<p>I ran <a href="/projects/sinkline/">sinkline</a> 0.5.0, my own taint analyzer, on all six services. It reports the SSRF and SQL injection bugs correctly. It also reports both fixed versions, because it doesn't recognize a custom allow-list or a constant-column lookup as a sanitizer. It finds nothing on the IDOR lab, because a missing authorization check isn't a taint flow.</p>
+<p>Each lab also has a Sigma rule replayed over a recorded attack log and a recorded benign log. Single-event rules run on <a href="/projects/tripline/">tripline</a>'s engine, and the lab's own replay code handles the IDOR rule, which counts distinct invoice ids per session per minute. Lab 01 end to end:</p>
+<pre><code>=== 1. vulnerable service: the preview endpoint returns the internal service's canary via an allowed redirect ===
+labs/01-ssrf-redirect/test_lab.py::test_vulnerable_service_returns_internal_marker_via_allowed_redirect PASSED
+=== 2. what sinkline reports on the vulnerable version ===
+[HIGH] SL-SSRF-001 A10:2021 CWE-918  app.py:23:24
+=== 3. fixed service: the same request is refused and the internal service is never contacted ===
+labs/01-ssrf-redirect/test_lab.py::test_fixed_service_does_not_return_internal_marker PASSED
+labs/01-ssrf-redirect/test_lab.py::test_fixed_service_still_previews_pages_and_follows_allowed_redirects PASSED
+=== 4. what sinkline reports on the fixed version (a documented false positive) ===
+[HIGH] SL-SSRF-001 A10:2021 CWE-918  app.py:62:24
+=== 5. replay the Sigma rule over the recorded logs ===
+sample_attack.ndjson: 2 events, 1 alert(s)
+  ALERT 'URL preview request names an internal or metadata address': 2 matching event(s)
+sample_benign.ndjson: 2 events, 0 alert(s)</code></pre>
+<p>I left the false positives in and wrote them up in each lab's README instead of reshaping the labs to make sinkline look better.</p>
+</section>
+
+<section id="limits">
+<h2>Caveats</h2>
+<ul>
+<li>These are textbook bugs written to fit on one screen: one file, temporary data, no real identity provider. There are no CVEs or findings against real software.</li>
+<li>The log rules see attempts, so they also fire on the fixed services. A single targeted read of another user's invoice never trips the IDOR rule, whose threshold of five distinct ids is untuned.</li>
+<li>The SSRF fix only handles <code>http</code>. Pinning the address for <code>https</code> needs an adapter that keeps certificate checks on the original hostname, and I haven't built it.</li>
+</ul>
+</section>
+</article>
