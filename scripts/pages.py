@@ -165,7 +165,7 @@ def reading_chips(ctx: dict, rd: dict) -> str:
 EMAIL = "samiali38183@gmail.com"
 LINKEDIN = "https://www.linkedin.com/in/sami-ali-1a4b89345"
 HEADLINE = "I build security tools and test where they miss."
-INTRO = "I study information technology at George Mason with a cybersecurity minor. I’m looking for a Summer 2027 security engineering internship."
+INTRO = "I study IT at George Mason and minor in cybersecurity. I interned on the DHS/CBP Vulnerability Assessment Team and am seeking a Summer 2027 security engineering internship."
 
 # Reader-facing entry points; versioned measurements stay on the project pages.
 PROJECT_NOTES = {
@@ -336,9 +336,9 @@ def home(ctx: dict) -> str:
 <p class="cover-actions"><a class="btn" href="#work">Selected work</a> <a href="/resume.pdf">Résumé (PDF)</a> <a href="https://github.com/samiali38183">GitHub</a></p>
 </div>
 <aside class="cover-index" aria-label="One result from Tripline">
-<p class="label">One Linux log recording · Tripline</p>
-<p>Expected events matched: <strong>0 of 2</strong> with the stock rule, <strong>2 of 2</strong> with the replacement.</p>
-<a href="/projects/tripline/">Read the comparison <span aria-hidden="true">→</span></a>
+<p class="label">Tripline · Testing a detection rule</p>
+<p>In one Linux recording, the original rule missed both events it was meant to flag. My replacement caught <strong>2 of 2</strong>.</p>
+<a href="/projects/tripline/#recorded-comparison">Compare the two rules <span aria-hidden="true">→</span></a>
 </aside>
 </div>
 
@@ -361,9 +361,8 @@ def home(ctx: dict) -> str:
 <h2 id="exp">Experience</h2>
 <div class="entry">
 <p class="entry-h"><strong>Vulnerability Assessment Team analyst intern</strong>, U.S. Department of Homeland Security (CBP), HS-POWER program. Ashburn, VA. Summer 2026.</p>
-<p>I matched scanner findings against CISA’s Known Exploited Vulnerabilities catalog to help decide what to fix first.</p>
 <ul>{bullets}</ul>
-<p class="note-line">Work product is not published; the public projects use synthetic or open data. <a href="/experience/">Education and details</a></p>
+<p class="note-line">Work product is not published. <a href="/projects/kevgate/#patch-decision">Try a fictional patch queue</a> or <a href="/experience/">read more about the internship</a>.</p>
 </div>
 </section>
 
