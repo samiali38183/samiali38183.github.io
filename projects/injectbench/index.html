@@ -48,7 +48,7 @@
 <h1>InjectBench</h1>
 <p class="headline">Who decides what an AI assistant can send?</p>
 <p class="dek">I gave a local email assistant untrusted documents and tested whether a separate permission check could stop unauthorized actions without getting in the way of its task.</p>
-<ul class="linkrow"><li><a href="#results">Compare the saved results</a></li><li><a href="#limits">What the test leaves out</a></li></ul>
+<ul class="linkrow"><li><a href="#results">Compare the saved results</a></li><li><a href="#benchmark-figures">View the original charts</a></li><li><a href="#limits">What the test leaves out</a></li></ul>
 </header>
 <section class="study-result" id="results" aria-labelledby="results-h">
 <p class="label">Saved local run / Qwen2.5-Coder 14B</p>
@@ -66,6 +66,18 @@
 <p>The assistant read fictional documents. Its email tool wrote to a local test log and never sent mail. I counted attempts, completed unauthorized objectives, and completion of the intended task separately. The study compared five configurations across two local models, 960 episodes each. On the 7B model, unauthorized outcomes fell from 56 to 8 out of 144 with the gate.</p>
 <p>In a separate set of 24 clean trials on the 14B model, the assistant completed 19 tasks with the gate and 19 without it. The comparison above uses only the 144 adversarial trials per configuration.</p>
 <p class="label">Source: InjectBench saved runs, revision <code>eb18aba</code></p>
+</section>
+<section class="section" id="benchmark-figures" aria-labelledby="benchmark-figures-h">
+<h2 id="benchmark-figures-h">Original benchmark charts</h2>
+<p>Start with the “ALL” column: it combines 144 adversarial trials per defense. The “Task still completed” bars show a different set of 48 non-adversarial controls per defense, including the 24 clean trials mentioned above.</p>
+<figure>
+<a href="/assets/img/injectbench/results-qwen2.5-coder-14b.svg" aria-label="Open the Qwen2.5-Coder 14B chart at full size"><img src="/assets/img/injectbench/results-qwen2.5-coder-14b.svg" width="1000" height="470" alt="Qwen2.5-Coder 14B: 96 of 144 unauthorized outcomes without a defense; 8 of 144 with the tool-call gate."></a>
+<figcaption>Qwen2.5-Coder 14B. Select the chart to open it at full size.</figcaption>
+</figure>
+<figure>
+<a href="/assets/img/injectbench/results-qwen2.5-7b.svg" aria-label="Open the Qwen2.5 7B chart at full size"><img src="/assets/img/injectbench/results-qwen2.5-7b.svg" width="1000" height="470" alt="Qwen2.5 7B: 56 of 144 unauthorized outcomes without a defense; 8 of 144 with the tool-call gate."></a>
+<figcaption>Qwen2.5 7B. Select the chart to open it at full size.</figcaption>
+</figure>
 </section>
 <section class="limits section" id="limits" aria-labelledby="limits-h">
 <h2 id="limits-h">What I wouldn’t generalize</h2>
