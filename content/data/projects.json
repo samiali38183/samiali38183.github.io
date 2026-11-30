@@ -480,7 +480,7 @@
    "lede": "When a detection rule changes, this replays recorded attacks through it and fails the build if the rule stays quiet.",
    "plain": {
     "what": "It replays recorded attack activity through detection rules every time the rules change, and fails the build if a rule that should fire does not.",
-    "why": "A rule that never fires looks the same as a rule that works, right up until the attack.",
+    "why": "A rule that never fires looks the same on a dashboard as a rule that works.",
     "found": "A public SigmaHQ rule for setuid abuse matched none of 36 recorded events, two of them the attack. The replacement rule in the repository matches both and 0 of 488 applicable benign events."
    },
    "try": {
@@ -505,7 +505,7 @@
     "tripline is a CI gate for detection rules. It compiles Sigma rules to Python, replays recorded telemetry for 14 ATT&CK techniques through them on every pull request, and fails the build when a rule that should fire stays quiet. Version 0.3.0 adds a benign corpus, a sweep of evasion variants and a coverage figure split by who wrote the passing rules.",
     "The result that started it: Atomic Red Team's T1548.001 tests were recorded on a GitHub-hosted Linux runner, giving 36 events, 2 of them the attack itself (two chmod executions). SigmaHQ's stock Setuid and Setgid rule matched none of the 36. The replacement rule in the repository matches both attack events and 0 of 488 applicable benign events.",
     "Across the 14 scenarios, 13 pass and 1 (Windows) is pending. Weighted coverage is 98%, but 52% on unmodified SigmaHQ rules alone, because the rest depends on rules written in the repository. In the evasion sweep, 200 of 251 hand-written variants were caught, with 2 false-positive matches on a 675-event benign corpus.",
-    "All evidence is recorded telemetry replayed offline, one recording per scenario. It is a recall check, not a measure of live detection."
+    "All evidence is recorded telemetry replayed offline, one recording per scenario. It measures recall on recordings. Live detection was not tested."
    ]
   },
   "sinkline": {
@@ -1047,7 +1047,7 @@
    "lede": "Takes vulnerability scanner output and returns a fix-first list, with bugs attackers are already exploiting at the top.",
    "plain": {
     "what": "A small service that ranks scanner findings by CISA KEV listing, EPSS, CVSS and how critical the asset is. It ships with a container, a Helm chart, Terraform and a CI pipeline.",
-    "why": "The point is to show what shipping a small service carefully looks like: authentication, rate limits, hardened containers, and CI that tests those controls.",
+    "why": "I built it to practice shipping a small service with authentication, rate limits, a hardened container and CI that tests those controls.",
     "found": "On a real scan of four old public container images, 10 of the 1,112 findings are on CISA's list of flaws attackers are exploiting. Sorted by severity score alone, the first of them lands at about rank 40 on average and the 10 average rank 246; kevgate puts all 10 in the top 10. That is partly by design, since the exploited list is one of its inputs. It is one run, with hand-chosen weights and assumed asset importance."
    },
    "try": {
@@ -1079,7 +1079,7 @@
     "line": "exploited findings in the top 10 of 1,112. A CVSS sort puts the first at about rank 40. One run; KEV is a score input."
    },
    "overview": [
-    "kevgate is a small FastAPI service that takes vulnerability scanner findings and returns a remediation queue ranked by CISA KEV listing, EPSS, CVSS and asset criticality. The repository also shows what shipping a small service carefully looks like: hashed, scoped API keys, rate limits, a hardened container, a Helm chart, Terraform and a GitHub Actions security pipeline that tests those controls.",
+    "kevgate is a small FastAPI service that takes vulnerability scanner findings and returns a remediation queue ranked by CISA KEV listing, EPSS, CVSS and asset criticality. The repository also has hashed, scoped API keys, rate limits, a hardened container, a Helm chart, Terraform and a GitHub Actions security pipeline that tests those controls.",
     "Real-data run: a scan of four old public container images produced 1,112 findings, 10 of them on CISA's list of flaws being exploited. A CVSS-only sort puts the first of those at about rank 40 on average, and the 10 average rank 246. kevgate puts all 10 in the top 10. That is partly by design, since KEV listing is an input to the score, and it is one run.",
     "Engineering check: six defects survived the test suite under mutation testing. Tests added in v0.1.1 kill all six, and the suite grew from 227 to 277 tests (298 on main).",
     "Scope: one replica, SQLite, and Terraform applied only to LocalStack. Nothing is deployed to a real AWS account."
@@ -1435,7 +1435,7 @@
     "w": 1800,
     "h": 1120,
     "alt": "Differential fuzzing result: 0 differences between the C parser and the Rust port in 90-second runs of 27,639,000 and 23,539,000 generated inputs, and 5 of 5 deliberately planted bugs detected by the harness.",
-    "caption": "The C original and the Rust port gave the same answer on every generated input, and the harness caught all 5 bugs I planted to test it (random inputs never found one of them, so a hand-written case caught it). Sampling, not proof.",
+    "caption": "The C original and the Rust port gave the same answer on every generated input, and the harness caught all 5 bugs I planted to test it (random inputs never found one of them, so a hand-written case caught it). Fuzzing samples inputs, so this can't prove the two are equivalent.",
     "full": "https://github.com/samiali38183/fuzzdiff/blob/main/docs/img/hero-differential.png"
    },
    "blurb": "picohttpparser ported from C to safe Rust and compared with the original and with httparse on the same input. No differences from C in 2,000,000 inputs, and 5 of 5 seeded bugs detected. No vulnerability found.",
@@ -1447,7 +1447,7 @@
    "overview": [
     "fuzzdiff ports picohttpparser, an HTTP/1.x parser written in C, to safe Rust. The C original, the Rust port and a second parser (httparse) are then run on the same input, and every difference is reported. A rewrite can change behavior without anyone noticing; running the original next to the copy shows where.",
     "To test the harness, 5 bugs were planted. The 0.1.0 tests missed 2 of them; v0.2.0 detects all 5, although one is caught only by a hand-built case because the random generator never builds that input. Against the C original there were 0 differences in 2,000,000 inputs. Against httparse, 609,278 inputs disagree, all in documented classes of leniency.",
-    "The fuzz runs are short smoke runs of two minutes per leg, and Miri covers the pure-Rust crate only. The Rust port is about 1.4x to 1.5x slower on head parsing, and the cause was not profiled. No vulnerability was found. This is sampling, not proof."
+    "The fuzz runs are short smoke runs of two minutes per leg, and Miri covers the pure-Rust crate only. The Rust port is about 1.4x to 1.5x slower on head parsing, and the cause was not profiled. No vulnerability was found, and sampled inputs can't prove the two parsers equivalent."
    ]
   },
   "kev-risk-prioritization": {
@@ -1479,7 +1479,7 @@
     "num": "12",
     "den": "/12",
     "unit": "top slots held by KEV findings",
-    "caption": "On 20 synthetic findings the risk score puts all 12 KEV findings in its top 12; a CVSS-only sort puts 9. That shows how the formula orders findings, not that it improves remediation.",
+    "caption": "On 20 synthetic findings the risk score puts all 12 KEV findings in its top 12; a CVSS-only sort puts 9. That shows how the formula orders findings. Whether it speeds up remediation was not measured.",
     "stamp": [
      "limit",
      "Synthetic data"
@@ -1661,7 +1661,7 @@
    "plain": {
     "what": "It scores each finding from KEV listing, asset criticality, EPSS and CVSS, using weights chosen by hand, and sorts by that score. It is not an implementation of CISA BOD 26-04.",
     "why": "Sorting by severity alone can bury the vulnerabilities attackers are already using.",
-    "found": "On 20 synthetic findings, a CVSS-only sort puts 9 of the 12 known-exploited ones in its top 12, and the risk score puts all 12 there. That shows how the formula orders findings, not that it speeds up fixing. The weights are not validated."
+    "found": "On 20 synthetic findings, a CVSS-only sort puts 9 of the 12 known-exploited ones in its top 12, and the risk score puts all 12 there. That shows how the formula orders findings. Whether it speeds up fixing was not measured. The weights are not validated."
    },
    "try": {
     "kind": "Try it",
@@ -1683,7 +1683,7 @@
    },
    "overview": [
     "kev-risk-prioritization is a standard-library Python script that scores each finding from CISA KEV listing, asset criticality, EPSS and CVSS, using weights chosen by hand (0.40, 0.25, 0.20, 0.20), and sorts by that score. It is not an implementation of CISA BOD 26-04. Sorting by severity alone can bury the vulnerabilities attackers are already using; this orders them first.",
-    "On 20 synthetic findings, a CVSS-only sort puts 9 of the 12 known-exploited ones in its top 12 and the risk score puts all 12 there. That shows how the formula orders findings, not that it speeds up fixing.",
+    "On 20 synthetic findings, a CVSS-only sort puts 9 of the 12 known-exploited ones in its top 12 and the risk score puts all 12 there. That shows how the formula orders findings. Whether it speeds up fixing was not measured.",
     "On a real KEV and EPSS snapshot, EPSS separates known-exploited CVEs from the rest with an AUC of 0.9515. That result is partly circular, because EPSS is trained on exploitation data that overlaps with KEV, so it validates neither signal. The weights are unvalidated. kevgate supersedes this tool for the real-data case. The script uses only the CVSS and EPSS values supplied to it."
    ]
   },
@@ -1924,8 +1924,8 @@
    },
    "overview": [
     "vulnlab is a localhost-only lab of three small Flask services, each with one textbook web bug: SSRF through a redirect, SQL injection in ORDER BY, and a missing object-level permission check (IDOR). Each lab has a fixed version, tests that show the impact on the vulnerable service and then fail against the fix, and a Sigma rule replayed on recorded logs. 137 tests pass: 72 in the three lab directories (26, 9 and 37) and 65 in the shared tests of the guard, harness, replay code, captured output and rules.",
-    "It also records where static analysis is wrong. sinkline reports 2 of the 3 bugs and also reports both fixed versions of those two, which are false positives. It reports nothing on the permission check, because that bug is not a taint flow. The detection rules alert on the attempts in all three labs and fire on the fixed services too, because they see attempts, not impact.",
-    "The bugs were written for the lab and are simpler than real ones. There are no CVEs and no findings against real software, and the services bind to loopback only. This is a training lab, not vulnerability research."
+    "It also records where static analysis is wrong. sinkline reports 2 of the 3 bugs and also reports both fixed versions of those two, which are false positives. It reports nothing on the permission check, because that bug is not a taint flow. The detection rules alert on the attempts in all three labs and fire on the fixed services too, because a log line shows the attempt but not whether it worked.",
+    "The bugs were written for the lab and are simpler than real ones. There are no CVEs and no findings against real software, and the services bind to loopback only."
    ]
   }
  },

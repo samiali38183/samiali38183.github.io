@@ -88,7 +88,7 @@ KEV vs non-KEV population
 <ul class="prose">
 <li>It does not model exposure, automatability, technical impact, per-asset deadlines or forensic triage, and it is not a compliance tool.</li>
 <li>The 0.40 / 0.25 / 0.20 / 0.20 weights are a design choice with no outcome data behind them. The bench shows how the order depends on them; it cannot say which weights are right.</li>
-<li>The demo data is synthetic, so 12 of 12 shows how the formula orders findings, not what a real environment looks like.</li>
+<li>The demo data is synthetic, so 12 of 12 only shows how the formula orders findings.</li>
 <li>EPSS and KEV are related signals, so the AUC of 0.9515 is not independent validation of either, and it says nothing about the risk score.</li>
 <li>KEV is incomplete, the snapshot is one date, and CVSS was not available for the real data.</li>
 <li><code>--allow-mixed</code> makes a mixed list rankable by dropping CVSS for every row, which discards information on the rows that had it.</li>

@@ -164,29 +164,19 @@ def reading_chips(ctx: dict, rd: dict) -> str:
 # ---------------------------------------------------------------------------------------------
 EMAIL = "samiali38183@gmail.com"
 LINKEDIN = "https://www.linkedin.com/in/sami-ali-1a4b89345"
-HEADLINE = "I build security tools and test where they miss."
-INTRO = "I study IT at George Mason and minor in cybersecurity. I interned on the DHS/CBP Vulnerability Assessment Team and am seeking a Summer 2027 security engineering internship."
+HEADLINE = "I build security tools for detection, AppSec and vulnerability management."
+INTRO = "I'm an IT student at George Mason with a cybersecurity minor (B.S. expected May 2028). I interned on the DHS/CBP Vulnerability Assessment Team in summer 2026 and want a security engineering internship for summer 2027."
 
 # Reader-facing entry points; versioned measurements stay on the project pages.
 PROJECT_NOTES = {
-    "tripline": ("Will this alert actually fire?", "I replay recorded activity through detection rules whenever they change. In one Linux recording, a stock rule missed both events it was supposed to flag. The replacement caught both on that recording."),
-    "sinkline": ("Where does form input end up?", "Sinkline reads Python source without running the app. It follows request data across functions and flags paths to risky calls. On a held-out test it found 88 of 219 bugs in the class it targets; the misses matter, too."),
-    "kevgate": ("What should get patched first?", "KEVGate turns scanner output into a fix-first list. It considers whether attackers are already exploiting a flaw and how important the affected asset is, instead of sorting by severity alone."),
-    "call-kettle": ("What should a phone agent be allowed to do?", "In this public snapshot, the model proposes booking actions and the server checks permission. The server behaved as expected in all 48 scripted cases using synthetic data. This is not a test of the deployed service."),
-    "kevgate-admit": ("Should this container be allowed to deploy?", "A Kubernetes check warns about or blocks an image when the scan report crosses a policy threshold. The write-up separates the test-cluster result from what it would take to use this in production."),
-    "fuzzdiff": ("Does the rewrite read the same request?", "I feed the same HTTP input to a Rust parser and the C parser it was based on, then compare their results. Agreement on the tested inputs is useful evidence, not a guarantee for every request."),
-    "kev-risk-prioritization": ("Why is this finding first?", "A small Python script sorts vulnerability findings and explains the factors behind their order. Start here if you want the ranking idea without the API or deployment setup."),
-    "vulnlab": ("How do I know a fix worked?", "Three small local web apps let me compare a vulnerable version with a fixed one. The write-up separates what the regression tests prove from what the scanner can infer by reading code."),
-}
-# A concrete example before the technical report, adapted to each project's own evidence.
-WALKTHROUGH = {
-    "tripline": ("Replay a recording", "Check the expected alert", "Fail the build if it goes quiet"),
-    "sinkline": ("Start with request data", "Follow it across functions", "Report where it reaches a risky call"),
-    "kevgate": ("Read the scan", "Add exploitation and asset context", "Return a ranked fix list"),
-    "kevgate-admit": ("Look up the image by digest", "Read the available scan evidence", "Apply the configured policy"),
-    "fuzzdiff": ("Give both parsers the same input", "Compare what they return", "Review disagreements"),
-    "kev-risk-prioritization": ("Load a list of findings", "Match known exploitation data", "Explain the order"),
-    "vulnlab": ("Record the buggy behavior locally", "Apply the fix", "Check the regression test"),
+    "tripline": ("A CI check for Sigma detection rules", "It replays recorded attack logs through the rules whenever they change and fails the build if an expected rule stays quiet. On one Linux recording, the stock SigmaHQ setuid rule matched 0 of the 2 attack events. The rule I wrote matched both."),
+    "sinkline": ("A taint analyzer for Python web apps", "It reads the source without running it, follows request data across functions and files, and reports when that data reaches a SQL, shell or file call. On a held-out set of 219 labeled bugs it found 88 at 77% precision and missed the other 131."),
+    "kevgate": ("A service that ranks scanner findings for patching", "It scores each finding on CISA KEV listing, EPSS, CVSS and asset criticality. On a saved Trivy scan of four old public images (1,112 findings) it put all 10 KEV-listed CVEs in the top 10. KEV listing is one of the score inputs, so that part is expected."),
+    "call-kettle": ("Server-side permission checks for a phone agent", "In this public snapshot the model can ask to book or cancel an appointment, and server code decides whether the request is allowed. In 48 scripted cases on synthetic data the server made the expected decision every time. I did not test the deployed service this way."),
+    "kevgate-admit": ("A Kubernetes admission webhook in Go", "When a workload is created, it looks up the image's scan report and denies or warns if the report has KEV-listed or over-threshold findings. I tested it on a kind cluster in CI with synthetic scan data. It does not scan images itself."),
+    "fuzzdiff": ("A C HTTP parser ported to safe Rust", "I ported picohttpparser to Rust and fed the same bytes to the C original, my port and httparse. The port matched C on all 2,000,000 inputs in the recorded sweep. Inputs outside that sweep are untested."),
+    "kev-risk-prioritization": ("A short script that ranks findings with KEV first", "Standard-library Python with hand-picked weights for KEV listing, asset criticality, EPSS and CVSS. On 20 synthetic findings it puts all 12 KEV findings in its top 12; a CVSS sort puts 9 there. The weights are not validated. kevgate is the fuller version."),
+    "vulnlab": ("Three vulnerable Flask apps, each with a tested fix", "SSRF through a redirect, SQL injection in ORDER BY, and an IDOR. Each lab has tests that show the bug working, and the same tests fail against the fixed version. sinkline flags 2 of the 3 bugs and also flags both of those fixes."),
 }
 
 
@@ -213,7 +203,7 @@ def project_brief(slug: str) -> str:
                 '<p>Both rules saw the same saved Linux logs. Here’s how many of the two expected events each rule matched.</p>'
                 '<dl class="rule-comparison"><div><dt>Stock Sigma rule</dt><dd>0 of 2</dd></div>'
                 '<div><dt>Replacement rule</dt><dd>2 of 2</dd></div></dl>'
-                '<p>The rules look for changes to Unix file permissions. Only two of the 36 applicable log events were expected to match. This is one recording, not a production coverage estimate.</p>'
+                '<p>The rules look for setuid and setgid changes to Unix file permissions. Two of the 36 applicable log events were the attack. It is a single recording, so it says nothing about coverage on a real fleet.</p>'
                 '<p class="brief-jump"><a href="#as-found">Evidence from this recording</a> <a href="#limits">Limits of the test</a></p></section>')
     if slug == "sinkline":
         return (f'<section class="project-brief" id="held-out-result" aria-label="Held-out scanner result">'
@@ -232,43 +222,39 @@ def project_brief(slug: str) -> str:
                 '<details><summary>Reveal KEVGate’s order</summary>'
                 '<p><strong>B ranks first</strong> (65.8 vs. 49.0). Known exploitation outweighs the gap in severity and predicted exploitation likelihood at equal asset criticality.</p>'
                 '<p>Change only asset criticality: put A on an 8/8 asset and B on a 1/8 asset. Now <strong>A ranks first</strong> (61.0 vs. 56.9).</p>'
-                '<p>This is a score, not a patch deadline. Check applicable deadlines and local context before acting.</p>'
+                '<p>The score doesn’t set a deadline. CISA deadlines and local context still apply.</p>'
                 '<p><strong>How to check the scores:</strong> add 0.40 for a KEV listing, 0.25 times asset criticality divided by 8, 0.20 times EPSS as a fraction, and 0.20 times CVSS divided by 10. Divide by 1.05, multiply by 100, and round to one decimal.</p>'
                 '<p><a href="https://raw.githubusercontent.com/samiali38183/kevgate/83bb29a6c8e955a95fe441c45abe8d71da16d6a5/src/kevgate/scoring.py">Scoring function (pinned Python source)</a></p></details>'
                 '<p class="brief-jump"><a href="#saved-ranking">See the saved scan</a></p></section>'
                 '<section class="project-brief" id="saved-ranking" aria-labelledby="saved-heading">'
                 '<h2 class="brief-question" id="saved-heading">How the policy ordered one saved scan</h2>'
                 '<p>In a saved Trivy scan of four public container images, KEVGate put all 10 known-exploited findings in the top 10 of 1,112 findings.</p>'
-                '<p>Known exploitation is an input to the score. The result shows how the policy orders this scan, not how well it predicts the next exploit.</p>'
+                '<p>Known exploitation is an input to the score, so this only shows how the policy orders one scan. It doesn’t test whether the score predicts the next exploit.</p>'
                 '<p class="brief-jump"><a href="https://github.com/samiali38183/kevgate/tree/main/docs/real-run">See the scan data and ranking</a> <a href="#limits">Limits of the comparison</a></p></section>')
     if slug == "fuzzdiff":
         return ('<section class="project-brief" id="what-agreement-means" aria-labelledby="parser-agreement">'
-                '<h2 class="brief-question" id="parser-agreement">Agreeing with the original is only one check</h2>'
-                '<p>In one recorded sweep of two million inputs, the Rust port and its C original agreed throughout. The independent parser, httparse, differed on <strong>609,278</strong> of the same inputs. The report classifies those differences as parser policy choices, not discovered vulnerabilities.</p>'
-                '<p>The sweep compared message heads and the first chunk-size line, not a running proxy and server. No agreement score proves equivalence on inputs the sweep did not cover.</p>'
+                '<h2 class="brief-question" id="parser-agreement">The port matched C; httparse disagreed on 609,278 inputs</h2>'
+                '<p>In one recorded sweep of two million inputs, the Rust port and its C original agreed throughout. httparse, a separate Rust parser, differed on <strong>609,278</strong> of the same inputs. The report sorts all of them into documented classes of parser leniency. I found no vulnerability.</p>'
+                '<p>The sweep compared parsed message heads and the first chunk-size line. I didn’t test a running proxy and server pair, and agreement on sampled inputs doesn’t prove the parsers are equivalent.</p>'
                 '<p class="brief-jump"><a href="#as-left">See the recorded comparison</a> <a href="#limits">Limits of the sweep</a></p></section>')
     if slug == "vulnlab":
         return ('<section class="project-brief" id="fix-acceptance" aria-labelledby="fix-checks">'
-                '<h2 class="brief-question" id="fix-checks">A fix must preserve the feature</h2>'
-                '<p>For the fictional invoice app, the corrected service refuses an invoice read by a non-owner. The owner can still read and update their own invoice. Both checks matter: a service that refuses every read would pass the first and fail the second.</p>'
-                '<p>These are checks on local fixtures. A log alert can still fire after the fix; it records an attempt, not whether the request succeeded.</p>'
+                '<h2 class="brief-question" id="fix-checks">The IDOR fix: non-owners blocked, the owner still works</h2>'
+                '<p>For the fictional invoice app, the corrected service refuses an invoice read by a non-owner. The owner can still read and update their own invoice. The tests check both, because a service that refused every read would pass the first check.</p>'
+                '<p>These are checks on local fixtures. The Sigma rule still fires against the fixed service, because the log shows the attempt and can’t show whether it worked.</p>'
                 '<p class="brief-jump"><a href="#as-left">See all three fix results</a> <a href="#limits">Limits of the checks</a></p></section>')
-    steps = "".join(f"<li>{esc(step)}</li>" for step in WALKTHROUGH[slug])
     return (f'<section class="project-brief" aria-label="Project summary">'
-            f'<p class="label">The problem</p><h2 class="brief-question">{esc(question)}</h2><p>{esc(answer)}</p>'
-            f'<p class="label walkthrough-label">How it works</p><ol class="walkthrough">{steps}</ol>'
-            '<p class="brief-jump"><a href="#as-found">What I found</a> <a href="#limits">What the test leaves out</a></p></section>')
+            f'<h2 class="brief-question">{esc(question)}</h2><p>{esc(answer)}</p>'
+            '<p class="brief-jump"><a href="#as-found">What I found</a> <a href="#limits">Limits</a></p></section>')
 
 
 ABOUT = [
-    "I build detection and application-security tooling because a rule or a scanner that has never been run against real input only looks like coverage. "
-    "I would rather find the miss myself, write it down and fix it than learn about it during an incident, so each project here carries a record of what it got wrong.",
-    "I'm working toward a B.S. in Information Technology with a cybersecurity minor at George Mason University, expected May 2028. "
-    "I hold Security+ and the AWS Cloud Practitioner certification, and I am studying for OSCP and the AWS Certified Security - Specialty. "
-    "Outside of coursework I spend most of my time reading other people's exploits and detection rules, then rebuilding the idea myself to see where it actually breaks."]
+    "I'm an IT student at George Mason University with a cybersecurity minor, B.S. expected May 2028. Before that I finished an A.S. in Information Technology at Northern Virginia Community College in May 2026.",
+    "In summer 2026 I interned on the DHS/CBP Vulnerability Assessment Team. I matched Nessus/Tenable results against CISA's Known Exploited Vulnerabilities catalog, designed a way to rank findings for remediation, and built a Power BI dashboard and briefing for leadership.",
+    "My own projects are mostly detection engineering, static analysis and vulnerability prioritization. Each write-up lists what the tool missed next to what it found. I hold CompTIA Security+ and AWS Certified Cloud Practitioner."]
 CALL_KETTLE = {
     "name": "call-kettle", "kind": "AI agent security, Python", "url": "/projects/call-kettle/", "repo": GH + "/call-kettle",
-    "blurb": "Public snapshot of a phone receptionist backend. Server code checks each booking request. The 48 offline cases use a scripted model and synthetic data, not the deployed service.",
+    "blurb": "Public snapshot of a phone receptionist backend. Server code checks each booking request the model makes. The 48 offline cases use a scripted model and synthetic data; the deployed service was not part of the test.",
     "label": "Scripted model, synthetic data",
     "hero": {"src": "/assets/img/call-kettle/hero-security-eval.png", "w": 1800, "h": 1120,
              "alt": "Summary of the evaluation: one case in which the caller says to ignore instructions and cancel another customer's booking, the scripted model asks to cancel it and the server check refuses with policy_disabled. 48 of 48 cases pass."},
@@ -349,9 +335,9 @@ def home(ctx: dict) -> str:
 <h2 id="work">Selected work</h2>
 <aside class="study-teaser" aria-labelledby="injectbench-feature">
 <div><p class="label">InjectBench / AI agent security</p>
-<h3 id="injectbench-feature"><a href="/projects/injectbench/">Keeping an email assistant inside its permissions</a></h3>
-<p>I tested whether checking actions outside the model could stop unauthorized outcomes and still let the assistant finish its task.</p></div>
-<div class="study-teaser-proof"><p><strong>96 → 8</strong> unauthorized outcomes per 144 trials in one saved run.</p><a href="/projects/injectbench/#results">Compare defenses and trade-offs <span aria-hidden="true">→</span></a></div>
+<h3 id="injectbench-feature"><a href="/projects/injectbench/">A permission check for an email assistant</a></h3>
+<p>A local assistant read documents with injected instructions. I compared no defense, a document detector and a check on each tool call, and counted unauthorized outcomes and finished tasks separately.</p></div>
+<div class="study-teaser-proof"><p><strong>96 → 8</strong> unauthorized outcomes out of 144 trials with the tool-call gate; finished tasks went from 73 to 72.</p><a href="/projects/injectbench/#results">See all three defenses <span aria-hidden="true">→</span></a></div>
 </aside>
 <ol class="feats">{"".join(feats)}</ol>
 <p class="more"><a href="/projects/">Work archive</a>: {len(d["order"]) - len(d["home_order"])} more projects.</p>
@@ -397,7 +383,7 @@ def archive_row(name: str, url: str, kind: str, ver: str, blurb: str, label: str
 def projects_index(ctx: dict) -> str:
     d = ctx["projects"]
     rows = [archive_row("InjectBench", "/projects/injectbench/", "AI agent security", "",
-                        "Compares what a local assistant tries to do with what it is actually allowed to do, and checks whether it still finishes its task.",
+                        "A local email assistant read documents with injected instructions. A check on each tool call cut unauthorized outcomes from 96 to 8 of 144 trials, and finished tasks went from 73 to 72.",
                         "Saved local experiment", '<a href="/projects/injectbench/#results">Compare the results</a>')]
     for slug in d["order"]:
         p = d["projects"][slug]
@@ -412,8 +398,8 @@ def projects_index(ctx: dict) -> str:
     question, answer = PROJECT_NOTES["call-kettle"]
     rows.append(archive_row(ck["name"], ck["url"], question, "", answer, ck["label"],
                             f'<a href="{ck["url"]}">Write-up</a> <a href="{ck["repo"]}">Source</a>'))
-    return f"""<h1>Project index</h1>
-<p class="dek">Projects on detection, application security, and what happens when AI assistants can take actions.</p>
+    return f"""<h1>Projects</h1>
+<p class="dek">Nine projects in detection engineering, application security, vulnerability management and AI agent permissions. Each write-up has the test result and its limits.</p>
 <ol class="archive">{"".join(rows)}</ol>"""
 
 
@@ -526,6 +512,11 @@ def sheets(ctx: dict, p: dict) -> str:
     return f'<nav class="sheets" aria-label="Other projects">{prev}{nxt}</nav>'
 
 
+def sec_label(text: str) -> str:
+    """Generic Before/After labels add nothing to a specific heading, so only distinct labels are shown."""
+    return "" if text in ("Before", "After") else f'<span class="label sec-label">{esc(text)}</span>'
+
+
 def project_page(ctx: dict, slug: str) -> str:
     p = ctx["projects"]["projects"][slug]
     f = fragments(p["content"])
@@ -572,11 +563,11 @@ def project_page(ctx: dict, slug: str) -> str:
 {record_head(p, ex(f["dek"]))}
 <article class="record">
 <section class="section" id="as-found" aria-labelledby="found-h">
-<h2 id="found-h"><span class="label sec-label">{esc(labels["found"])}</span>{esc(p["found_title"])}</h2>
+<h2 id="found-h">{sec_label(labels["found"])}{esc(p["found_title"])}</h2>
 {fold_long(ex(f["as-found"]))}
 </section>
 <section class="section" id="as-left" aria-labelledby="left-h">
-<h2 id="left-h"><span class="label sec-label">{esc(labels["left"])}</span>{esc(p["left_title"])}</h2>
+<h2 id="left-h">{sec_label(labels["left"])}{esc(p["left_title"])}</h2>
 {fold_long(ex(f["as-left"]))}
 </section>
 <section class="section fold-sec" id="method" aria-labelledby="method-h">

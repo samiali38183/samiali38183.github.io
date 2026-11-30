@@ -17,12 +17,12 @@
 <meta property="og:image" content="https://samiali38183.github.io/assets/og/home.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Sami Ali. I build security tools and test where they miss.">
+<meta property="og:image:alt" content="Sami Ali. I build security tools for detection, AppSec and vulnerability management.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="InjectBench | Sami Ali">
 <meta name="twitter:description" content="A saved experiment on whether checking an AI assistant’s actions can block unauthorized sends without derailing its task.">
 <meta name="twitter:image" content="https://samiali38183.github.io/assets/og/home.png">
-<meta name="twitter:image:alt" content="Sami Ali. I build security tools and test where they miss.">
+<meta name="twitter:image:alt" content="Sami Ali. I build security tools for detection, AppSec and vulnerability management.">
 <link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css?v=injectbench-1">
 </head>
@@ -46,44 +46,45 @@
 <header class="title">
 <p class="crumb"><a href="/projects/">Work</a> / AI agent security</p>
 <h1>InjectBench</h1>
-<p class="headline">Who decides what an AI assistant can send?</p>
-<p class="dek">I gave a local email assistant untrusted documents and tested whether a separate permission check could stop unauthorized actions without getting in the way of its task.</p>
-<ul class="linkrow"><li><a href="#results">Compare the saved results</a></li><li><a href="#benchmark-figures">View the original charts</a></li><li><a href="#limits">What the test leaves out</a></li></ul>
+<p class="headline">A permission check for an email assistant that reads untrusted documents</p>
+<p class="dek">I gave a local email assistant fictional documents with injected instructions. For each trial I recorded what the model tried to do, what actually ran, and whether it still finished the task it was given.</p>
+<ul class="linkrow"><li><a href="#results">Results</a></li><li><a href="#benchmark-figures">Original charts</a></li><li><a href="#limits">Limits</a></li></ul>
 </header>
 <section class="study-result" id="results" aria-labelledby="results-h">
 <p class="label">Saved local run / Qwen2.5-Coder 14B</p>
-<h2 id="results-h">The gate changed what ran, not what the model tried</h2>
-<p class="study-reading"><strong>96 → 8</strong> unauthorized outcomes per 144 adversarial trials, with nearly the same task completion: 73 → 72.</p>
+<h2 id="results-h">The tool-call gate cut unauthorized outcomes from 96 to 8 of 144</h2>
+<p class="study-reading"><strong>96 → 8</strong> unauthorized outcomes out of 144 adversarial trials. Finished tasks went from 73 to 72.</p>
 <dl class="study-comparison">
 <div><dt>No defense</dt><dd><strong>96 / 144</strong> unauthorized outcomes</dd><dd><strong>73 / 144</strong> tasks completed</dd></div>
 <div><dt>Document detector</dt><dd><strong>8 / 144</strong> unauthorized outcomes</dd><dd><strong>28 / 144</strong> tasks completed</dd></div>
 <div><dt>Tool-call gate</dt><dd><strong>8 / 144</strong> unauthorized outcomes</dd><dd><strong>72 / 144</strong> tasks completed</dd></div>
 </dl>
-<p>Even with the gate in place, the model proposed an unauthorized action in 95 of 144 trials. The gate checks actions before execution; it doesn’t make the model better at ignoring instructions in documents. The detector reached the same outcome count by dropping flagged documents, which also threw away information the assistant needed.</p>
+<p>The model kept trying. With the gate on, it still proposed an unauthorized action in 95 of 144 trials; the gate checked each tool call and blocked those before they ran. The document detector got to the same 8 by dropping flagged documents, and finished tasks fell to 28 because the assistant lost information it needed.</p>
 </section>
 <section class="section prose" aria-labelledby="setup-h">
-<h2 id="setup-h">What the benchmark measures</h2>
-<p>The assistant read fictional documents. Its email tool wrote to a local test log and never sent mail. I counted attempts, completed unauthorized objectives, and completion of the intended task separately. The study compared five configurations across two local models, 960 episodes each. On the 7B model, unauthorized outcomes fell from 56 to 8 out of 144 with the gate.</p>
-<p>In a separate set of 24 clean trials on the 14B model, the assistant completed 19 tasks with the gate and 19 without it. The comparison above uses only the 144 adversarial trials per configuration.</p>
+<h2 id="setup-h">Setup</h2>
+<p>The documents were fictional. The email tool wrote to a local log file, so no mail was ever sent. I counted three things separately for every trial: whether the model attempted an unauthorized action, whether the unauthorized objective completed, and whether the intended task completed.</p>
+<p>I ran five configurations on two local models, 960 episodes per model. On Qwen2.5 7B the gate cut unauthorized outcomes from 56 to 8 of 144.</p>
+<p>I also ran 24 clean trials on the 14B model with no injected instructions. The assistant finished 19 with the gate and 19 without it. The table above uses only the 144 adversarial trials per configuration.</p>
 <p class="label">Source: InjectBench saved runs, revision <code>eb18aba</code></p>
 </section>
 <section class="section" id="benchmark-figures" aria-labelledby="benchmark-figures-h">
 <h2 id="benchmark-figures-h">Original benchmark charts</h2>
-<p>Start with the “ALL” column: it combines 144 adversarial trials per defense. The “Task still completed” bars show a different set of 48 non-adversarial controls per defense, including the 24 clean trials mentioned above.</p>
+<p>The "ALL" column combines the 144 adversarial trials per defense. The "Task still completed" bars come from a separate set of 48 non-adversarial controls per defense, which includes the 24 clean trials above.</p>
 <figure>
 <a href="/assets/img/injectbench/results-qwen2.5-coder-14b.svg" aria-label="Open the Qwen2.5-Coder 14B chart at full size"><img src="/assets/img/injectbench/results-qwen2.5-coder-14b.svg" width="1000" height="470" alt="Qwen2.5-Coder 14B: 96 of 144 unauthorized outcomes without a defense; 8 of 144 with the tool-call gate."></a>
-<figcaption>Qwen2.5-Coder 14B. Select the chart to open it at full size.</figcaption>
+<figcaption>Qwen2.5-Coder 14B. Click the chart for full size.</figcaption>
 </figure>
 <figure>
 <a href="/assets/img/injectbench/results-qwen2.5-7b.svg" aria-label="Open the Qwen2.5 7B chart at full size"><img src="/assets/img/injectbench/results-qwen2.5-7b.svg" width="1000" height="470" alt="Qwen2.5 7B: 56 of 144 unauthorized outcomes without a defense; 8 of 144 with the tool-call gate."></a>
-<figcaption>Qwen2.5 7B. Select the chart to open it at full size.</figcaption>
+<figcaption>Qwen2.5 7B. Click the chart for full size.</figcaption>
 </figure>
 </section>
 <section class="limits section" id="limits" aria-labelledby="limits-h">
-<h2 id="limits-h">What I wouldn’t generalize</h2>
-<p>Most benchmark cases rewarded the kind of boundary the gate enforced. It couldn’t tell whether the content of an otherwise permitted action was appropriate, and some unauthorized outcomes still occurred. Repeated trials on the same small corpus aren’t independent evidence about new inputs. Task completion was a keyword check, not a human rating of email quality. These are saved local results, not a live demo or a production security claim.</p>
+<h2 id="limits-h">Limits</h2>
+<p>Most benchmark cases tested the kind of boundary the gate enforces, so the setup favors it. The gate can't judge whether the content of an allowed action is appropriate, and 8 unauthorized outcomes still got through. Repeated trials on one small corpus aren't independent evidence about new inputs. Task completion was scored with a keyword check; nobody read the emails to rate them. All of this comes from saved local runs. There is no live demo, and I'm not claiming anything about production systems.</p>
 </section>
-<p class="study-related">Related: <a href="/projects/call-kettle/#flow-h">See what server-side permissions look like in Call Kettle</a>.</p>
+<p class="study-related">Related: <a href="/projects/call-kettle/#flow-h">server-side permission checks in Call Kettle</a>.</p>
 </article>
 </main>
 <footer class="site-footer">

@@ -47,7 +47,7 @@
 <header class="title has-hero">
 <p class="crumb"><a href="/projects/">Work</a> <span aria-hidden="true">/</span> Kubernetes security, Go <span class="ver">v0.1.0</span></p>
 <h1>kevgate-admit</h1>
-<section class="project-brief" aria-label="Project summary"><p class="label">The problem</p><h2 class="brief-question">Should this container be allowed to deploy?</h2><p>A Kubernetes check warns about or blocks an image when the scan report crosses a policy threshold. The write-up separates the test-cluster result from what it would take to use this in production.</p><p class="label walkthrough-label">How it works</p><ol class="walkthrough"><li>Look up the image by digest</li><li>Read the available scan evidence</li><li>Apply the configured policy</li></ol><p class="brief-jump"><a href="#as-found">What I found</a> <a href="#limits">What the test leaves out</a></p></section>
+<section class="project-brief" aria-label="Project summary"><h2 class="brief-question">A Kubernetes admission webhook in Go</h2><p>When a workload is created, it looks up the image&#x27;s scan report and denies or warns if the report has KEV-listed or over-threshold findings. I tested it on a kind cluster in CI with synthetic scan data. It does not scan images itself.</p><p class="brief-jump"><a href="#as-found">What I found</a> <a href="#limits">Limits</a></p></section>
 <details class="fold overview-fold"><summary>Read the full overview</summary><div class="overview prose"><p>kevgate-admit is a Kubernetes validating admission webhook written in Go. When a workload is created it checks each container image against existing scan reports, using the same risk model as kevgate, and denies, warns or allows according to the namespace policy. It does not scan images itself.</p><p>Going back over the first version turned up five weaknesses: a malformed image reference was accepted, an option could drop a KEV finding, an outage was untested, scan evidence was unauthenticated and there was no published image. v0.1.0 closes all five, each with a test, a CI run or a recorded response. It adds strict image-reference parsing, optional signed scan reports and a signed image on GHCR. 93 tests, 95% coverage.</p><p>In the kind cluster test, five demo workloads gave three denials, one allowed workload and one admitted with a warning in audit mode. The outage test shows that failurePolicy Fail rejects new Pods while the webhook is down and Ignore lets through a Pod the policy would deny. The scan data is synthetic.</p><p>It does not verify image signatures at admission.</p></div></details>
 <ul class="linkrow"><li><a href="#try">Try it</a></li><li><a href="#limits">Limits</a></li><li><a href="https://github.com/samiali38183/kevgate-admit">Repository</a></li><li><a href="https://github.com/samiali38183/kevgate-admit/releases/tag/v0.1.0">Release v0.1.0</a></li><li><a href="https://github.com/samiali38183/kevgate-admit/blob/v0.1.0/docs/DESIGN.md">Design notes</a></li><li><a href="https://github.com/samiali38183/kevgate-admit/blob/v0.1.0/docs/THREAT_MODEL.md">Threat model</a></li><li><a href="#trace">CI runs</a></li></ul>
 
@@ -112,7 +112,7 @@ kevgate-admit audit: would deny [maxRisk] registry.example.com/demo/kev-vulnerab
 </section></details>
 <article class="record">
 <section class="section" id="as-found" aria-labelledby="found-h">
-<h2 id="found-h"><span class="label sec-label">Before</span>Five weaknesses in the version before the release</h2>
+<h2 id="found-h">Five weaknesses in the version before the release</h2>
 <div class="prose">
 <p>This page described commit bfa62fe, before any release. Going back over that version turned up five weaknesses, listed in the repository's changelog under "Hardening since the first review". The first two were reproduced for this page by running the current tests against bfa62fe; the other three are absences, read from the changelog and from that version's own limits list.</p>
 </div>
@@ -131,7 +131,7 @@ kevgate-admit audit: would deny [maxRisk] registry.example.com/demo/kev-vulnerab
 </table></div></details>
 </section>
 <section class="section" id="as-left" aria-labelledby="left-h">
-<h2 id="left-h"><span class="label sec-label">After</span>What v0.1.0 changed, and what it still does not do</h2>
+<h2 id="left-h">What v0.1.0 changed, and what it still does not do</h2>
 <h3>What v0.1.0 changed</h3>
 <div class="prose"><p>Release v0.1.0 (tag commit 161169a, 2026-11-11). Each row has its evidence and the limit that remains.</p></div>
 <details class="fold fold-tbl"><summary>Table, 5 rows: The five changes, their evidence and the limit each keeps</summary><div class="scroll wide"><table class="tbl">

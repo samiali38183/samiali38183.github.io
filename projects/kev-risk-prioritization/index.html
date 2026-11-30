@@ -47,8 +47,8 @@
 <header class="title has-hero">
 <p class="crumb"><a href="/projects/">Work</a> <span aria-hidden="true">/</span> Vulnerability management <span class="ver">v0.3.0</span></p>
 <h1>kev-risk-prioritization</h1>
-<section class="project-brief" aria-label="Project summary"><p class="label">The problem</p><h2 class="brief-question">Why is this finding first?</h2><p>A small Python script sorts vulnerability findings and explains the factors behind their order. Start here if you want the ranking idea without the API or deployment setup.</p><p class="label walkthrough-label">How it works</p><ol class="walkthrough"><li>Load a list of findings</li><li>Match known exploitation data</li><li>Explain the order</li></ol><p class="brief-jump"><a href="#as-found">What I found</a> <a href="#limits">What the test leaves out</a></p></section>
-<details class="fold overview-fold"><summary>Read the full overview</summary><div class="overview prose"><p>kev-risk-prioritization is a standard-library Python script that scores each finding from CISA KEV listing, asset criticality, EPSS and CVSS, using weights chosen by hand (0.40, 0.25, 0.20, 0.20), and sorts by that score. It is not an implementation of CISA BOD 26-04. Sorting by severity alone can bury the vulnerabilities attackers are already using; this orders them first.</p><p>On 20 synthetic findings, a CVSS-only sort puts 9 of the 12 known-exploited ones in its top 12 and the risk score puts all 12 there. That shows how the formula orders findings, not that it speeds up fixing.</p><p>On a real KEV and EPSS snapshot, EPSS separates known-exploited CVEs from the rest with an AUC of 0.9515. That result is partly circular, because EPSS is trained on exploitation data that overlaps with KEV, so it validates neither signal. The weights are unvalidated. kevgate supersedes this tool for the real-data case. The script uses only the CVSS and EPSS values supplied to it.</p></div></details>
+<section class="project-brief" aria-label="Project summary"><h2 class="brief-question">A short script that ranks findings with KEV first</h2><p>Standard-library Python with hand-picked weights for KEV listing, asset criticality, EPSS and CVSS. On 20 synthetic findings it puts all 12 KEV findings in its top 12; a CVSS sort puts 9 there. The weights are not validated. kevgate is the fuller version.</p><p class="brief-jump"><a href="#as-found">What I found</a> <a href="#limits">Limits</a></p></section>
+<details class="fold overview-fold"><summary>Read the full overview</summary><div class="overview prose"><p>kev-risk-prioritization is a standard-library Python script that scores each finding from CISA KEV listing, asset criticality, EPSS and CVSS, using weights chosen by hand (0.40, 0.25, 0.20, 0.20), and sorts by that score. It is not an implementation of CISA BOD 26-04. Sorting by severity alone can bury the vulnerabilities attackers are already using; this orders them first.</p><p>On 20 synthetic findings, a CVSS-only sort puts 9 of the 12 known-exploited ones in its top 12 and the risk score puts all 12 there. That shows how the formula orders findings. Whether it speeds up fixing was not measured.</p><p>On a real KEV and EPSS snapshot, EPSS separates known-exploited CVEs from the rest with an AUC of 0.9515. That result is partly circular, because EPSS is trained on exploitation data that overlaps with KEV, so it validates neither signal. The weights are unvalidated. kevgate supersedes this tool for the real-data case. The script uses only the CVSS and EPSS values supplied to it.</p></div></details>
 <ul class="linkrow"><li><a href="#try">Try it</a></li><li><a href="#limits">Limits</a></li><li><a href="https://github.com/samiali38183/kev-risk-prioritization">Repository</a></li><li><a href="https://github.com/samiali38183/kev-risk-prioritization/releases/tag/v0.3.0">Release v0.3.0</a></li><li><a href="https://github.com/samiali38183/kev-risk-prioritization/blob/main/docs/methodology.md">Methodology</a></li><li><a href="https://github.com/samiali38183/kev-risk-prioritization/blob/main/docs/bod-26-04.md">BOD 26-04 notes</a></li><li><a href="https://github.com/samiali38183/kev-risk-prioritization/actions/runs/43134445948">CI run (main)</a></li></ul>
 
 <figure class="hero-fig page-hero"><div class="hero-card"><a class="hero-zoom" href="/assets/img/hero-kev-risk-prioritization.png" aria-label="Open the kev-risk-prioritization result image at full size"><img src="/assets/img/hero-kev-risk-prioritization.png" width="1800" height="1300" alt="Left: EPSS scores of 1,779 known-exploited CVEs against 5,000 others, medians 0.533 and 0.006, AUC 0.9515. Right: this tool puts all 100 KEV findings of a 2,000-row list in its top 100, EPSS alone puts 65 and asset criticality alone puts 10. Bottom: the AUC is partly circular and the weights are unvalidated." fetchpriority="high" decoding="async"></a></div><figcaption>On the real KEV catalog and EPSS scores, EPSS separates known-exploited CVEs from the rest with an AUC of 0.9515, but that result is partly circular because EPSS is trained on exploitation data that overlaps with KEV, so it is not validation of either. The tool&#x27;s 100 of 100 comes mostly from its weights.</figcaption></figure>
@@ -57,7 +57,7 @@
 <div class="hero-read">
 <p class="reading sm k-limit" role="img" aria-label="Result: 12/12 top slots held by KEV findings"><span aria-hidden="true">12</span><span class="den" aria-hidden="true">/12</span></p>
 <div>
-<p class="why">On 20 synthetic findings the risk score puts all 12 KEV findings in its top 12; a CVSS-only sort puts 9. That shows how the formula orders findings, not that it improves remediation.</p>
+<p class="why">On 20 synthetic findings the risk score puts all 12 KEV findings in its top 12; a CVSS-only sort puts 9. That shows how the formula orders findings. Whether it speeds up remediation was not measured.</p>
 <p class="chips"><span class="stamp limit">Synthetic data</span> <a class="chip" data-s="pass" href="https://github.com/samiali38183/kev-risk-prioritization/actions/runs/43134445948"><span class="st" aria-hidden="true"></span><span>run 43134445948</span> <span class="d">passed 2026-11-12</span></a></p>
 </div>
 </div>
@@ -87,7 +87,7 @@
 </section></details>
 <article class="record">
 <section class="section" id="as-found" aria-labelledby="found-h">
-<h2 id="found-h"><span class="label sec-label">Before</span>The first version claimed more than it showed</h2>
+<h2 id="found-h">The first version claimed more than it showed</h2>
 <div class="callout"><p>The synthetic demo shows ordering behavior and nothing else. The 20 sample findings use real KEV CVE IDs with invented assets, criticality ratings, EPSS, CVSS and ages. No DHS or CBP data is involved.</p></div>
 <div class="prose">
 <p>The first version of this project said its score was "in the spirit of" CISA BOD 26-04 and showed a table of measurements computed on the invented sample values, such as an average EPSS of 0.935 for KEV against 0.029 for the rest. Both overstated the work. Those averages describe invented values, not vulnerabilities, and the score shares one input with the directive, not its method. The repository's changelog records both corrections for 0.2.0.</p>
@@ -114,7 +114,7 @@
 </div>
 </section>
 <section class="section" id="as-left" aria-labelledby="left-h">
-<h2 id="left-h"><span class="label sec-label">After</span>Defects found after 0.2.0, fixed in 0.3.0, and a pinned real snapshot with its limits</h2>
+<h2 id="left-h">Defects found after 0.2.0, fixed in 0.3.0, and a pinned real snapshot with its limits</h2>
 <div class="prose">
 <p>Run on 2026-11-11 from a fresh clone of tag v0.3.0 (commit 3859ff6, Python 3.12.2): 63 tests pass (27 in 0.2.0). On the synthetic sample the risk score puts all 12 KEV findings in its top 12, and a CVSS-only sort puts 9 KEV findings in its top 12. The lowest-scoring KEV finding scores 85.0 and the highest-scoring non-KEV finding 38.5.</p>
 </div>
@@ -175,7 +175,7 @@ KEV vs non-KEV population
 <ul class="prose">
 <li>It does not model exposure, automatability, technical impact, per-asset deadlines or forensic triage, and it is not a compliance tool.</li>
 <li>The 0.40 / 0.25 / 0.20 / 0.20 weights are a design choice with no outcome data behind them. The bench shows how the order depends on them; it cannot say which weights are right.</li>
-<li>The demo data is synthetic, so 12 of 12 shows how the formula orders findings, not what a real environment looks like.</li>
+<li>The demo data is synthetic, so 12 of 12 only shows how the formula orders findings.</li>
 <li>EPSS and KEV are related signals, so the AUC of 0.9515 is not independent validation of either, and it says nothing about the risk score.</li>
 <li>KEV is incomplete, the snapshot is one date, and CVSS was not available for the real data.</li>
 <li><code>--allow-mixed</code> makes a mixed list rankable by dropping CVSS for every row, which discards information on the rows that had it.</li>
