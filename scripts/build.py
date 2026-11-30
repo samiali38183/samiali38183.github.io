@@ -35,7 +35,7 @@ PAGES = [
      "Sami Ali studies information technology at George Mason and builds tools for detection and application security. Seeking a Summer 2027 security engineering internship.",
      "home", None),
     ("/projects/", "projects", "Project index | Sami Ali",
-         "Eight security projects, with plain-language summaries, sources, results and limits.",
+         "Security projects and experiments, with the results and what each test can actually tell you.",
      "projects", None),
 ] + [
     (f"/projects/{slug}/", "projects", None, None, "project", slug)
@@ -44,6 +44,9 @@ PAGES = [
     ("/projects/call-kettle/", "projects", "call-kettle: tool-call authorization for a phone agent | Sami Ali",
      "call-kettle is a phone receptionist backend where the model only proposes actions and server code authorizes each one, with a 48-case offline adversarial evaluation.",
      "content", "call-kettle.html"),
+    ("/projects/injectbench/", "projects", "InjectBench | Sami Ali",
+     "A saved experiment on whether checking an AI assistant’s actions can block unauthorized sends without derailing its task.",
+     "content", "injectbench.html"),
     ("/experience/", "experience", "Experience and education | Sami Ali",
      "DHS/CBP Vulnerability Assessment Team intern (summer 2026), George Mason University B.S. IT (May 2028), Security+ and AWS Cloud Practitioner.",
      "content", "experience.html"),
@@ -86,7 +89,7 @@ LAYOUT = """<!DOCTYPE html>
 <meta name="twitter:image" content="{og}">
 <meta name="twitter:image:alt" content="{ogalt}">
 <link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=evidence-2">
+<link rel="stylesheet" href="/assets/css/site.css?v=injectbench-1">
 {headextra}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

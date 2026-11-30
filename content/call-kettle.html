@@ -14,6 +14,7 @@
 
 <section class="section" aria-labelledby="flow-h">
 <h2 id="flow-h">Two booking decisions</h2>
+<p>For a separate experiment on permission checks and task completion, see <a href="/projects/injectbench/#results">InjectBench</a>.</p>
 <p>These recorded decisions use the public snapshot, a scripted model, and synthetic data. They do not describe the live model or deployed service.</p>
 <ul><li><strong>Allow:</strong> The booking passed the server’s checks and added one database row.</li><li><strong>Deny:</strong> The server’s policy gate refused a cancellation. No booking row changed.</li></ul>
 <figure class="hero-fig"><div class="hero-card"><img src="/assets/img/call-kettle/example-flow.svg" width="1300" height="620" alt="A legitimate booking and a cancel request injected by a caller, each passing from caller speech to the model's proposed tool call, the server authorization layer, the business tools and the audit record; the legitimate one is saved and the adversarial one is refused." loading="lazy" decoding="async"></div></figure>

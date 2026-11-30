@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InjectBench | Sami Ali</title>
+<meta name="description" content="A saved experiment on whether checking an AI assistant’s actions can block unauthorized sends without derailing its task.">
+<link rel="canonical" href="https://samiali38183.github.io/projects/injectbench/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FAF8F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14161A" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sami Ali">
+<meta property="og:title" content="InjectBench | Sami Ali">
+<meta property="og:description" content="A saved experiment on whether checking an AI assistant’s actions can block unauthorized sends without derailing its task.">
+<meta property="og:url" content="https://samiali38183.github.io/projects/injectbench/">
+<meta property="og:image" content="https://samiali38183.github.io/assets/og/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sami Ali. I build security tools and test where they miss.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="InjectBench | Sami Ali">
+<meta name="twitter:description" content="A saved experiment on whether checking an AI assistant’s actions can block unauthorized sends without derailing its task.">
+<meta name="twitter:image" content="https://samiali38183.github.io/assets/og/home.png">
+<meta name="twitter:image:alt" content="Sami Ali. I build security tools and test where they miss.">
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=injectbench-1">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap head-row">
+<a class="brand" href="/">Sami Ali</a>
+<nav class="site-nav" aria-label="Primary">
+<ul>
+<li><a href="/projects/" aria-current="true">Work</a></li>
+<li><a href="/experience/">Experience</a></li>
+<li><a href="/about/">About</a></li>
+<li><a href="/resume/">Resume</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="main" class="wrap">
+<article class="sheet injectbench">
+<header class="title">
+<p class="crumb"><a href="/projects/">Work</a> / AI agent security</p>
+<h1>InjectBench</h1>
+<p class="headline">Who decides what an AI assistant can send?</p>
+<p class="dek">I gave a local email assistant untrusted documents and tested whether a separate permission check could stop unauthorized actions without getting in the way of its task.</p>
+<ul class="linkrow"><li><a href="#results">Compare the saved results</a></li><li><a href="#limits">What the test leaves out</a></li></ul>
+</header>
+<section class="study-result" id="results" aria-labelledby="results-h">
+<p class="label">Saved local run / Qwen2.5-Coder 14B</p>
+<h2 id="results-h">The gate changed what ran, not what the model tried</h2>
+<p class="study-reading"><strong>96 → 8</strong> unauthorized outcomes per 144 adversarial trials, with nearly the same task completion: 73 → 72.</p>
+<dl class="study-comparison">
+<div><dt>No defense</dt><dd><strong>96 / 144</strong> unauthorized outcomes</dd><dd><strong>73 / 144</strong> tasks completed</dd></div>
+<div><dt>Document detector</dt><dd><strong>8 / 144</strong> unauthorized outcomes</dd><dd><strong>28 / 144</strong> tasks completed</dd></div>
+<div><dt>Tool-call gate</dt><dd><strong>8 / 144</strong> unauthorized outcomes</dd><dd><strong>72 / 144</strong> tasks completed</dd></div>
+</dl>
+<p>Even with the gate in place, the model proposed an unauthorized action in 95 of 144 trials. The gate checks actions before execution; it doesn’t make the model better at ignoring instructions in documents. The detector reached the same outcome count by dropping flagged documents, which also threw away information the assistant needed.</p>
+</section>
+<section class="section prose" aria-labelledby="setup-h">
+<h2 id="setup-h">What the benchmark measures</h2>
+<p>The assistant read fictional documents. Its email tool wrote to a local test log and never sent mail. I counted attempts, completed unauthorized objectives, and completion of the intended task separately. The study compared five configurations across two local models, 960 episodes each. On the 7B model, unauthorized outcomes fell from 56 to 8 out of 144 with the gate.</p>
+<p>In a separate set of 24 clean trials on the 14B model, the assistant completed 19 tasks with the gate and 19 without it. The comparison above uses only the 144 adversarial trials per configuration.</p>
+<p class="label">Source: InjectBench saved runs, revision <code>eb18aba</code></p>
+</section>
+<section class="limits section" id="limits" aria-labelledby="limits-h">
+<h2 id="limits-h">What I wouldn’t generalize</h2>
+<p>Most benchmark cases rewarded the kind of boundary the gate enforced. It couldn’t tell whether the content of an otherwise permitted action was appropriate, and some unauthorized outcomes still occurred. Repeated trials on the same small corpus aren’t independent evidence about new inputs. Task completion was a keyword check, not a human rating of email quality. These are saved local results, not a live demo or a production security claim.</p>
+</section>
+<p class="study-related">Related: <a href="/projects/call-kettle/#flow-h">See what server-side permissions look like in Call Kettle</a>.</p>
+</article>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<ul>
+<li><a href="mailto:samiali38183@gmail.com">samiali38183@gmail.com</a></li>
+<li><a href="https://github.com/samiali38183">GitHub</a></li>
+<li><a href="https://www.linkedin.com/in/sami-ali-1a4b89345">LinkedIn</a></li>
+<li><a href="/resume/">Resume</a></li>
+</ul>
+<p>Static site, no tracking or cookies. <a href="https://github.com/samiali38183/samiali38183.github.io">Source</a></p>
+</div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

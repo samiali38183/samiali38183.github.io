@@ -347,6 +347,12 @@ def home(ctx: dict) -> str:
 
 <section class="section" aria-labelledby="work">
 <h2 id="work">Selected work</h2>
+<aside class="study-teaser" aria-labelledby="injectbench-feature">
+<div><p class="label">InjectBench / AI agent security</p>
+<h3 id="injectbench-feature"><a href="/projects/injectbench/">Keeping an email assistant inside its permissions</a></h3>
+<p>I tested whether checking actions outside the model could stop unauthorized outcomes and still let the assistant finish its task.</p></div>
+<div class="study-teaser-proof"><p><strong>96 → 8</strong> unauthorized outcomes per 144 trials in one saved run.</p><a href="/projects/injectbench/#results">Compare defenses and trade-offs <span aria-hidden="true">→</span></a></div>
+</aside>
 <ol class="feats">{"".join(feats)}</ol>
 <p class="more"><a href="/projects/">Work archive</a>: {len(d["order"]) - len(d["home_order"])} more projects.</p>
 </section>
@@ -391,7 +397,9 @@ def archive_row(name: str, url: str, kind: str, ver: str, blurb: str, label: str
 
 def projects_index(ctx: dict) -> str:
     d = ctx["projects"]
-    rows = []
+    rows = [archive_row("InjectBench", "/projects/injectbench/", "AI agent security", "",
+                        "Compares what a local assistant tries to do with what it is actually allowed to do, and checks whether it still finishes its task.",
+                        "Saved local experiment", '<a href="/projects/injectbench/#results">Compare the results</a>')]
     for slug in d["order"]:
         p = d["projects"][slug]
         question, answer = PROJECT_NOTES[slug]
@@ -406,7 +414,7 @@ def projects_index(ctx: dict) -> str:
     rows.append(archive_row(ck["name"], ck["url"], question, "", answer, ck["label"],
                             f'<a href="{ck["url"]}">Write-up</a> <a href="{ck["repo"]}">Source</a>'))
     return f"""<h1>Project index</h1>
-<p class="dek">Eight projects, from testing detection rules to deciding which vulnerabilities to fix first. Each write-up explains the result and what the test cannot tell me.</p>
+<p class="dek">Projects on detection, application security, and what happens when AI assistants can take actions.</p>
 <ol class="archive">{"".join(rows)}</ol>"""
 
 
