@@ -34,7 +34,7 @@ PAGES = [
     ("/", "home", "Sami Ali | Security engineering projects",
      "Sami Ali studies information technology at George Mason and builds tools for detection and application security. Seeking a Summer 2027 security engineering internship.",
      "home", None),
-    ("/projects/", "projects", "Project index | Sami Ali",
+    ("/projects/", "projects", "Projects | Sami Ali",
          "Security projects and experiments, with the results and what each test can actually tell you.",
      "projects", None),
 ] + [
