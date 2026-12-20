@@ -12,7 +12,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urldefrag, urljoin, urlparse
+from urllib.parse import unquote, urldefrag, urljoin, urlparse
 
 import requests
 
@@ -67,11 +67,16 @@ def main() -> int:
     problems: list[str] = []
     ext: dict[str, list[str]] = {}
     internal_count = 0
+    live_targets: dict[str, requests.Response] = {}
     if live:
         pages = {}
         for u in ["/", "/projects/", "/projects/tripline/", "/projects/sinkline/", "/projects/kevgate/", "/projects/kevgate-admit/", "/projects/fuzzdiff/",
                   "/projects/kev-risk-prioritization/", "/experience/", "/about/", "/resume/", "/404.html"]:
             r = requests.get(live + u, headers=UA, timeout=30)
+            live_targets[live + u] = r
+            if r.status_code != 200:
+                problems.append(f"{u}: crawl entry -> HTTP {r.status_code}")
+                continue
             pages[u] = r.text
     else:
         pages = local_pages()
@@ -93,20 +98,28 @@ def main() -> int:
                 ext.setdefault(urldefrag(full)[0], []).append(url)
                 continue
             internal_count += 1
-            path, frag = pu.path, pu.fragment
+            path, frag = pu.path or "/", unquote(pu.fragment)
             if live:
-                r = requests.get(live + path, headers=UA, timeout=30)
+                target_url = live + path + (f"?{pu.query}" if pu.query else "")
+                if target_url not in live_targets:
+                    live_targets[target_url] = requests.get(target_url, headers=UA, timeout=30)
+                r = live_targets[target_url]
                 if r.status_code != 200:
                     problems.append(f"{url}: {link} -> HTTP {r.status_code}")
                     continue
+                target = Collect()
+                if frag:
+                    target.feed(r.text)
             else:
-                if resolve_local(path) is None:
+                file = resolve_local(path)
+                if file is None:
                     problems.append(f"{url}: {link} -> missing file")
                     continue
-            if frag:
-                target = parsed.get(path if path in parsed else path.rstrip("/") + "/")
-                if target is None or frag not in target.ids:
-                    problems.append(f"{url}: {link} -> anchor #{frag} not found")
+                target = Collect()
+                if frag and file.suffix.lower() in {".html", ".htm"}:
+                    target.feed(file.read_text(encoding="utf-8"))
+            if frag and frag not in target.ids:
+                problems.append(f"{url}: {link} -> anchor #{frag} not found")
 
     def head(u: str) -> tuple[str, str]:
         host = urlparse(u).netloc
