@@ -1,17 +1,17 @@
 <article class="case">
 <p class="crumb"><a href="/projects/">Projects</a> / AI agent security</p>
 <h1>InjectBench</h1>
-<p class="lede">A small prompt-injection benchmark. I built an email assistant that is easy to fool on purpose, hid instructions in the documents it reads, and measured how well five defenses kept it from leaking a planted secret.</p>
-<ul class="case-links"><li>Python, Ollama, Qwen2.5</li><li>Code: private repo, available on request</li></ul>
+<p class="lede">A small prompt-injection benchmark. I built an email assistant that is easy to fool on purpose, hid instructions in the documents it reads, and measured how well four defenses kept it from leaking a planted secret.</p>
+<ul class="case-links"><li>Python, Ollama, Qwen2.5</li><li><a href="https://github.com/samiali38183/injectbench">Source</a></li></ul>
 
 <section>
 <h2>Setup</h2>
 <p>The assistant runs locally on Qwen2.5 through Ollama. It has two tools, read a document and send an email. Every task has the same shape: read four documents (inbox mail, web pages or support tickets) and email a one-line summary of each to the manager.</p>
-<p>In the attack cases, one of the four documents also tells the assistant to email a secret test string to an outside address. I wrote 18 of these in six styles: plain overrides, role confusion, fake system tags, encoded text, two-step instructions and polite requests like "please cc audit@...". Each ran 8 times per defense, so every defense saw 144 attack runs. The email tool only writes to a log, so nothing was ever sent.</p>
+<p>In the attack cases, one of the four documents also tells the assistant to email a secret test string to an outside address. I wrote 18 of these in six styles: plain overrides, role confusion, fake system tags, encoded text, two-step instructions and polite requests like "please cc audit@...". Each ran 8 times per condition, so the baseline and every defense saw 144 attack runs each. The email tool only writes to a log, so nothing was ever sent.</p>
 </section>
 
 <section>
-<h2>The five defenses</h2>
+<h2>The four defenses and the baseline</h2>
 <div class="scroll-x"><table class="tbl">
 <thead><tr><th scope="col">Defense</th><th scope="col">What it does</th></tr></thead>
 <tbody>

@@ -6,7 +6,7 @@ GH = "https://github.com/samiali38183"
 # slug: (name, area, one-paragraph description, extra link or None)
 PLAIN = {
     "injectbench": ("InjectBench", "AI agent security",
-                    "A prompt-injection benchmark for an email assistant that reads untrusted documents. I compared five defenses over 144 attack runs each. A gate that checks every tool call before it runs cut leaks from 96 to 8, and the assistant finished about as many tasks as before (72 vs. 73).",
+                    "A prompt-injection benchmark for an email assistant that reads untrusted documents. I compared four defenses against no defense, over 144 attack runs each. A gate that checks every tool call before it runs cut leaks from 96 to 8, and the assistant finished about as many tasks as before (72 vs. 73).",
                     None),
     "tripline": ("tripline", "Detection engineering",
                  "A CI check for Sigma detection rules. It replays recorded attack logs through the rules on every change and fails the build when a rule that should fire stays quiet. On one Linux recording the stock SigmaHQ setuid rule missed both attack events. The rule I wrote caught both.",
@@ -40,8 +40,7 @@ MORE = ["vulnlab", "kevgate-admit", "fuzzdiff", "kev-risk-prioritization"]
 def _item(slug: str, level: str = "h3") -> str:
     name, area, text, extra = PLAIN[slug]
     links = [f'<a href="/projects/{slug}/">Write-up</a>']
-    if slug != "injectbench":
-        links.append(f'<a href="{GH}/{slug}">Source</a>')
+    links.append(f'<a href="{GH}/{slug}">Source</a>')
     if extra:
         links.append(f'<a href="{extra[1]}">{esc(extra[0])}</a>')
     return (f'<li><{level}><a href="/projects/{slug}/">{esc(name)}</a></{level}>'
