@@ -19,7 +19,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 
 class LiveLinksTest(unittest.TestCase):
-    def check_fragment(self, fragment, target):
+    def check_fragment(self, fragment, target, readme=None):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for page in ('projects', 'projects/tripline', 'projects/sinkline',
@@ -33,9 +33,14 @@ class LiveLinksTest(unittest.TestCase):
             with ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=directory)) as server:
                 thread = threading.Thread(target=server.serve_forever)
                 thread.start()
+                base = f'http://127.0.0.1:{server.server_port}'
+                argv = ['check_links.py', base]
+                if readme is not None:
+                    (root / 'README.md').write_text(readme.replace('BASE', base), encoding='utf-8')
+                    argv.append(f'{base}/README.md')
                 try:
                     output = io.StringIO()
-                    with patch.object(sys, 'argv', ['check_links.py', f'http://127.0.0.1:{server.server_port}']), contextlib.redirect_stdout(output):
+                    with patch.object(sys, 'argv', argv), contextlib.redirect_stdout(output):
                         result = check_links.main()
                     return result, output.getvalue()
                 finally:
@@ -50,6 +55,20 @@ class LiveLinksTest(unittest.TestCase):
         code, output = self.check_fragment('missing', '<h2 id="other">Other</h2>')
         self.assertEqual(code, 1, output)
         self.assertIn('anchor #missing not found', output)
+
+    def test_readme_links_check_anchors_on_the_site(self):
+        page = '<h2 id="saved">Result</h2>'
+        code, output = self.check_fragment('saved', page, '[a](BASE/evidence/#saved) <a href="BASE/evidence/#saved">b</a>')
+        self.assertEqual(code, 0, output)
+        code, output = self.check_fragment('saved', page, '[a](BASE/evidence/#gone).')
+        self.assertEqual(code, 1, output)
+        self.assertIn('/README: ', output)
+        self.assertIn('anchor #gone not found', output)
+
+    def test_readme_without_links_is_a_problem(self):
+        code, output = self.check_fragment('saved', '<h2 id="saved">Result</h2>', 'nothing here')
+        self.assertEqual(code, 1, output)
+        self.assertIn('no links found', output)
 
 
 if __name__ == '__main__':

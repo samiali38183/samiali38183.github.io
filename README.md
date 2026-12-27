@@ -10,7 +10,11 @@ From the repository root, run:
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8000/`. The generated HTML is committed, so the preview needs no build step. To check links separately, install `requests` and run `python scripts/check_links.py` (the check also makes HTTP requests).
+Open `http://127.0.0.1:8000/`. The generated HTML is committed, so the preview needs no build step. To check links separately, install `requests` and run `python scripts/check_links.py` (the check also makes HTTP requests). To check the live site and the links in the GitHub profile README, run:
+
+```sh
+python scripts/check_links.py https://samiali38183.github.io https://raw.githubusercontent.com/samiali38183/samiali38183/main/README.md
+```
 
 ## Design
 

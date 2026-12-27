@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Check internal links, anchors, images and external links.
 
-Usage: python scripts/check_links.py [BASE_URL]
+Usage: python scripts/check_links.py [BASE_URL [README_URL]]
 With no argument it checks the files in the working tree; with a base URL it crawls the live site.
+README_URL (raw Markdown, e.g. the GitHub profile README) also checks the links in that README,
+including anchors on this site.
 Requires: requests.
 """
 from __future__ import annotations
@@ -85,6 +87,14 @@ def main() -> int:
         c = Collect()
         c.feed(text)
         parsed[url] = c
+    if live and len(sys.argv) > 2:
+        r = requests.get(sys.argv[2], headers=UA, timeout=30)
+        c = Collect()
+        if r.status_code == 200:
+            c.links = sorted({u.rstrip(".,;") for u in re.findall(r"https?://[^\s<>\"')\]]+", r.text)})
+        if not c.links:
+            problems.append(f"README {sys.argv[2]}: HTTP {r.status_code}, no links found")
+        parsed["/README"] = c
     for url, c in parsed.items():
         for link in c.links:
             if link.startswith(("mailto:", "tel:", "data:")):
